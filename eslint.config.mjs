@@ -92,6 +92,8 @@ export default defineConfig([
         { considerDefaultExhaustiveForUnions: true },
       ],
       '@typescript-eslint/prefer-readonly': 'error',
+      // Numbers print predictably in template strings; objects and nullish values stay banned.
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       // Re-throwing a caught error (typed `unknown`) inside catchError is legitimate
       'rxjs-x/throw-error': ['error', { allowThrowingUnknown: true }],
