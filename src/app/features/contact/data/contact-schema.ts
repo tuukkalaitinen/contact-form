@@ -25,30 +25,31 @@ export type ContactField = (typeof CONTACT_FIELDS)[number];
 const t = CONTACT_TEXTS.fields;
 
 /** Passes an empty value, so "required" stays the job of Signal Forms' required(). */
-const emptyOr = (pattern: RegExp) => (value: string) => value === '' || pattern.test(value);
+const isEmptyOrMatching = (pattern: RegExp) => (value: string) =>
+  value === '' || pattern.test(value);
 
 /** Normalise first: every check after overwrite() sees the cleaned-up value. */
 const singleLine = () => z.string().overwrite(normalizeSingleLine);
 
 const firstName = singleLine()
   .max(FIELD_LIMITS.firstName, { error: t.firstName.tooLong })
-  .refine(emptyOr(NAME_PATTERN), { error: t.firstName.pattern });
+  .refine(isEmptyOrMatching(NAME_PATTERN), { error: t.firstName.pattern });
 
 const lastName = singleLine()
   .max(FIELD_LIMITS.lastName, { error: t.lastName.tooLong })
-  .refine(emptyOr(NAME_PATTERN), { error: t.lastName.pattern });
+  .refine(isEmptyOrMatching(NAME_PATTERN), { error: t.lastName.pattern });
 
 const city = singleLine()
   .max(FIELD_LIMITS.city, { error: t.city.tooLong })
-  .refine(emptyOr(CITY_PATTERN), { error: t.city.pattern });
+  .refine(isEmptyOrMatching(CITY_PATTERN), { error: t.city.pattern });
 
-const postalCode = singleLine().refine(emptyOr(POSTAL_CODE_PATTERN), {
+const postalCode = singleLine().refine(isEmptyOrMatching(POSTAL_CODE_PATTERN), {
   error: t.postalCode.pattern,
 });
 
 const email = singleLine()
   .max(FIELD_LIMITS.email, { error: t.email.tooLong })
-  .refine(emptyOr(EMAIL_PATTERN), { error: t.email.pattern });
+  .refine(isEmptyOrMatching(EMAIL_PATTERN), { error: t.email.pattern });
 
 const message = z
   .string()
