@@ -19,6 +19,10 @@ body {
   font-family: var(--font-family);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
+
+  /* Long unbreakable words (email addresses, long names) wrap instead of overflowing, e.g. on a
+     narrow phone with large text. */
+  overflow-wrap: break-word;
 }
 
 h1,

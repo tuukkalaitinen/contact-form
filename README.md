@@ -47,7 +47,7 @@ Lighthouse in another.
 | Styles: nice and accessible                                          | Clean card layout; design tokens with measured contrast                                                              | `npm run lint:contrast` (17 pairs), axe colour-contrast           |
 | Send the form data to the endpoint                                   | `HttpClient` POST of JSON; URL passed in with `provideContactForm({ apiUrl })`                                       | unit (`HttpTestingController`), e2e (`page.route`), one real send |
 | Error handling for the submit                                        | Server field errors, 400/422, 429, 5xx, network, timeout, unexpected ([Submitting](#submitting-and-error-handling))  | unit per status, e2e per kind                                     |
-| Tests for the key requirements                                       | 223 unit tests, 15 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
+| Tests for the key requirements                                       | 223 unit tests, 16 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
 
 ## Assumptions
 
@@ -130,27 +130,27 @@ and insurance companies. It points to the harmonised standard EN 301 549, which 
 WCAG 2.1 AA; its next version moves the web baseline to WCAG 2.2. The law refers to whichever version
 is cited, so 2.2 AA is the target to build for now.
 
-| Criterion                                              | Implementation                                                                                 | Proven by                            |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 1.3.1, 4.1.2 Info and relationships; name, role, value | `<label for>`, the `h1` names the form, `aria-describedby` to hint and error, `aria-invalid`   | axe, unit, e2e by accessible name    |
-| 1.3.5 Identify input purpose                           | `autocomplete`: given-name, family-name, address-level2, postal-code, email                    | unit                                 |
-| 1.4.1 Use of colour                                    | Errors are text plus an icon, not colour alone                                                 | screenshots, axe                     |
-| 1.4.3 Contrast (text)                                  | All text pairs 5.9:1 or more (table below)                                                     | `lint:contrast`, axe                 |
-| 1.4.4 Resize text                                      | All sizes in `rem`; `clamp()` always has a `rem` term                                          | manual zoom                          |
-| 1.4.10 Reflow                                          | No horizontal scrolling at 320 px, even with a 252-character email address                     | e2e                                  |
-| 1.4.11 Non-text contrast                               | Input border 4.6:1 (the reference design's grey is 3.4:1), focus ring 13.9:1                   | `lint:contrast`                      |
-| 1.4.12 Text spacing                                    | No fixed heights on text                                                                       | e2e injects WCAG's spacing overrides |
-| 2.1.1 Keyboard                                         | Native elements only, logical tab order, Enter submits                                         | e2e: fill and send by keyboard only  |
-| 2.4.2 Page titled                                      | `<title>` set from the same string as the `h1`                                                 | unit, e2e                            |
-| 2.4.6 Headings and labels                              | One `h1`; labels describe purpose (hence "Message", not "Textarea")                            | review                               |
-| 2.4.7 Focus visible                                    | One `:focus-visible` outline, kept in forced-colors mode                                       | screenshots                          |
-| 2.4.11 Focus not obscured (new in 2.2)                 | No sticky header; `scroll-padding` reserved in case one is added                               | e2e at 320 × 480                     |
-| 2.5.8 Target size (new in 2.2)                         | Controls and button about 48 px tall                                                           | e2e measures every target            |
-| 3.1.1 Language of page                                 | `<html lang="en">`                                                                             | Lighthouse                           |
-| 3.3.1 Error identification                             | Text error per field; focus moves to the first invalid field                                   | unit, e2e                            |
-| 3.3.2 Labels or instructions                           | Visible labels, format hints, "All fields are required unless marked optional"                 | unit                                 |
-| 3.3.3 Error suggestion                                 | Every message says how to fix it                                                               | unit asserts the exact texts         |
-| 4.1.3 Status messages                                  | Persistent `role="alert"` region; the message counter speaks only at 100 left and at the limit | unit                                 |
+| Criterion                                              | Implementation                                                                                                 | Proven by                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 1.3.1, 4.1.2 Info and relationships; name, role, value | `<label for>`, the `h1` names the form, `aria-describedby` to hint and error, `aria-invalid`                   | axe, unit, e2e by accessible name          |
+| 1.3.5 Identify input purpose                           | `autocomplete`: given-name, family-name, address-level2, postal-code, email                                    | unit                                       |
+| 1.4.1 Use of colour                                    | Errors are text plus an icon, not colour alone                                                                 | screenshots, axe                           |
+| 1.4.3 Contrast (text)                                  | All text pairs 5.9:1 or more (table below)                                                                     | `lint:contrast`, axe                       |
+| 1.4.4 Resize text                                      | All sizes in `rem`; `clamp()` always has a `rem` term; grid columns and inputs may shrink, and long words wrap | e2e: 200 % text at 320 px, nothing clipped |
+| 1.4.10 Reflow                                          | No horizontal scrolling at 320 px, even with a 252-character email address                                     | e2e                                        |
+| 1.4.11 Non-text contrast                               | Input border 4.6:1 (the reference design's grey is 3.4:1), focus ring 13.9:1                                   | `lint:contrast`                            |
+| 1.4.12 Text spacing                                    | No fixed heights on text                                                                                       | e2e injects WCAG's spacing overrides       |
+| 2.1.1 Keyboard                                         | Native elements only, logical tab order, Enter submits                                                         | e2e: fill and send by keyboard only        |
+| 2.4.2 Page titled                                      | `<title>` set from the same string as the `h1`                                                                 | unit, e2e                                  |
+| 2.4.6 Headings and labels                              | One `h1`; labels describe purpose (hence "Message", not "Textarea")                                            | review                                     |
+| 2.4.7 Focus visible                                    | One `:focus-visible` outline, kept in forced-colors mode                                                       | screenshots                                |
+| 2.4.11 Focus not obscured (new in 2.2)                 | No sticky header; `scroll-padding` reserved in case one is added                                               | e2e at 320 × 480                           |
+| 2.5.8 Target size (new in 2.2)                         | Controls and button about 48 px tall                                                                           | e2e measures every target                  |
+| 3.1.1 Language of page                                 | `<html lang="en">`                                                                                             | Lighthouse                                 |
+| 3.3.1 Error identification                             | Text error per field; focus moves to the first invalid field                                                   | unit, e2e                                  |
+| 3.3.2 Labels or instructions                           | Visible labels, format hints, "All fields are required unless marked optional"                                 | unit                                       |
+| 3.3.3 Error suggestion                                 | Every message says how to fix it                                                                               | unit asserts the exact texts               |
+| 4.1.3 Status messages                                  | Persistent `role="alert"` region; the message counter speaks only at 100 left and at the limit                 | unit                                       |
 
 Beyond AA: `prefers-reduced-motion`, `forced-colors` (Windows High Contrast) and `color-scheme`.
 
@@ -184,7 +184,9 @@ The script checks 17 pairs in all and fails the build on any miss.
    - [ ] An invalid submit lands on the first invalid field and its error is read
    - [ ] A server error alert is announced once; the confirmation is read when it gets focus
    - [ ] 200 % and 400 % browser zoom: nothing cut off, no horizontal scrolling
-   - [ ] One real phone (iOS Safari or Android Chrome)
+   - [x] One real phone, Android Chrome (30.11.): keyboards, autofill, pinch zoom, tap targets,
+         portrait and landscape. With text scaling at 200 % the email hint and input were cut off at
+         the card's edge; fixed (shrinkable grid columns, `overflow-wrap`) and covered by a new test.
 
 ## Responsive without viewport media queries
 

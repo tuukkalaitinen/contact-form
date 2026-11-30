@@ -80,12 +80,17 @@
 
 .form {
   display: grid;
+
+  /* minmax(0, 1fr), not the implicit auto column: an auto column grows to fit its widest
+     unbreakable content (e.g. "name@example.com" at 200 % text) and gets clipped by the card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   min-inline-size: 0;
 }
 
 .control {
   inline-size: 100%;
+  min-inline-size: 0; /* inputs otherwise refuse to shrink below ~20 characters */
   min-block-size: var(--control-min-height);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border);
