@@ -1,0 +1,66 @@
+:host {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0; /* lets long values and errors wrap instead of widening the grid */
+}
+
+/* Fixed rows: label, hint, control, error. When the parent makes this a subgrid, fields side by
+   side share these rows, so their inputs line up even if only one of them has a hint. Spacing is
+   margins, not gap, so a row that is empty in both fields takes no space. */
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 1;
+  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+  align-items: baseline;
+  margin-block-end: var(--space-2);
+}
+
+.hint {
+  grid-row: 2;
+  margin-block-end: var(--space-2);
+}
+
+.control-slot {
+  display: grid;
+  grid-row: 3;
+  gap: var(--space-2);
+}
+
+.error {
+  display: flex;
+  grid-row: 4;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-block-start: var(--space-2);
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.optional,
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Icon + text, so colour is never the only signal (1.4.1). */
+.error-icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-block-start: 0.2em;
+  fill: currentcolor;
+}
+
+.error-icon-mark {
+  fill: var(--color-surface);
+}
+
+@media (forced-colors: active) {
+  .error-icon-mark {
+    fill: Canvas;
+  }
+}

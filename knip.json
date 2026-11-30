@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["sheriff.config.ts", "vitest.mutation.config.ts"],
-  "ignoreDependencies": ["@angular/forms"],
-  "ignore": ["src/environments/environment.ts", "src/app/features/contact/data/index.ts"]
+  "ignore": ["src/environments/environment.ts"]
 }

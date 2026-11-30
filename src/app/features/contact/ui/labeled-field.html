@@ -1,0 +1,26 @@
+<!-- The Optional marker sits inside the label, so it is part of the accessible name too. -->
+<label class="label" [for]="controlId()">
+  <span>{{ label() }}</span>
+  @if (optionalText(); as optional) {
+    <span class="optional">{{ optional }}</span>
+  }
+</label>
+
+@if (hint(); as hint) {
+  <p class="hint" [id]="controlId() + '-hint'">{{ hint }}</p>
+}
+
+<div class="control-slot">
+  <ng-content />
+</div>
+
+@if (error(); as error) {
+  <p class="error" [id]="controlId() + '-error'">
+    <svg class="error-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="8" />
+      <rect class="error-icon-mark" x="7" y="3.5" width="2" height="6" rx="1" />
+      <circle class="error-icon-mark" cx="8" cy="12" r="1.1" />
+    </svg>
+    <span>{{ error }}</span>
+  </p>
+}

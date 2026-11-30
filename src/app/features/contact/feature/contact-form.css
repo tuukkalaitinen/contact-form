@@ -53,15 +53,100 @@
   min-inline-size: 0;
 }
 
-/* Responds to the card body's own width, not the viewport. Step 4 adds the field rows. */
+.control {
+  inline-size: 100%;
+  min-block-size: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+
+  &:hover {
+    border-color: var(--color-text);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-error);
+  }
+}
+
+.control-short {
+  max-inline-size: 10rem;
+}
+
+.control-multiline {
+  min-block-size: 8rem;
+  resize: vertical;
+}
+
+.counter {
+  justify-self: end;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Pill-shaped primary button, as in the reference design; ~48 px tall (2.5.8 needs 24). */
+.submit {
+  justify-self: stretch;
+  min-block-size: var(--control-min-height);
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-hover);
+  }
+}
+
+/* Responds to the card body's own width, not the viewport: two columns when there is room
+   for them, so first/last name and city/postal code sit side by side. */
 @container contact-form (inline-size < 24rem) {
   .lead {
     font-size: var(--font-size-body);
   }
 }
 
+@container contact-form (inline-size >= 32rem) {
+  /* No row gap: fields share subgrid rows, and a gap would also open up between empty rows
+     (e.g. the hint row when neither field has a hint). Groups are spaced with margins. */
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-4);
+
+    > :not(:last-child) {
+      margin-block-end: var(--space-5);
+    }
+  }
+
+  .full,
+  .submit {
+    grid-column: 1 / -1;
+  }
+
+  /* Half-width fields share their four rows with the field beside them. */
+  app-labeled-field:not(.full) {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .submit {
+    justify-self: center;
+    min-inline-size: 12rem;
+  }
+}
+
 @media (forced-colors: active) {
   .card {
     border: var(--border-width) solid CanvasText;
+  }
+
+  .submit {
+    border: var(--border-width) solid ButtonText;
   }
 }

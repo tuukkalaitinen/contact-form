@@ -11,9 +11,116 @@
   <div class="card-body">
     <p class="lead">{{ texts.intro }}</p>
 
-    <!-- The h1 names the form landmark, so the visible title and the spoken name match. -->
-    <form class="form" aria-labelledby="contact-title" novalidate>
-      <!-- Fields arrive in step 4. -->
+    <!-- The h1 names the form landmark. FormRoot sets novalidate and handles submit. -->
+    <form class="form" aria-labelledby="contact-title" [formRoot]="contactForm">
+      <app-labeled-field
+        controlId="firstName"
+        [label]="texts.fields.firstName.label"
+        [error]="errorFor('firstName')"
+      >
+        <input
+          id="firstName"
+          class="control"
+          type="text"
+          autocomplete="given-name"
+          [attr.aria-invalid]="ariaInvalid('firstName')"
+          [attr.aria-describedby]="describedBy('firstName')"
+          [formField]="contactForm.firstName"
+        />
+      </app-labeled-field>
+
+      <app-labeled-field
+        controlId="lastName"
+        [label]="texts.fields.lastName.label"
+        [error]="errorFor('lastName')"
+      >
+        <input
+          id="lastName"
+          class="control"
+          type="text"
+          autocomplete="family-name"
+          [attr.aria-invalid]="ariaInvalid('lastName')"
+          [attr.aria-describedby]="describedBy('lastName')"
+          [formField]="contactForm.lastName"
+        />
+      </app-labeled-field>
+
+      <app-labeled-field
+        controlId="city"
+        [label]="texts.fields.city.label"
+        [error]="errorFor('city')"
+      >
+        <input
+          id="city"
+          class="control"
+          type="text"
+          autocomplete="address-level2"
+          [attr.aria-invalid]="ariaInvalid('city')"
+          [attr.aria-describedby]="describedBy('city')"
+          [formField]="contactForm.city"
+        />
+      </app-labeled-field>
+
+      <app-labeled-field
+        controlId="postalCode"
+        [label]="texts.fields.postalCode.label"
+        [hint]="texts.fields.postalCode.hint"
+        [error]="errorFor('postalCode')"
+      >
+        <!-- Text, not number: type=number drops the leading zeros of 00100. -->
+        <input
+          id="postalCode"
+          class="control control-short"
+          type="text"
+          inputmode="numeric"
+          autocomplete="postal-code"
+          [attr.aria-invalid]="ariaInvalid('postalCode')"
+          [attr.aria-describedby]="describedBy('postalCode')"
+          [formField]="contactForm.postalCode"
+        />
+      </app-labeled-field>
+
+      <app-labeled-field
+        class="full"
+        controlId="email"
+        [label]="texts.fields.email.label"
+        [hint]="texts.fields.email.hint"
+        [error]="errorFor('email')"
+      >
+        <input
+          id="email"
+          class="control"
+          type="email"
+          autocomplete="email"
+          spellcheck="false"
+          [attr.aria-invalid]="ariaInvalid('email')"
+          [attr.aria-describedby]="describedBy('email')"
+          [formField]="contactForm.email"
+        />
+      </app-labeled-field>
+
+      <app-labeled-field
+        class="full"
+        controlId="message"
+        [label]="texts.fields.message.label"
+        [optionalText]="texts.optional"
+        [error]="errorFor('message')"
+      >
+        <textarea
+          id="message"
+          class="control control-multiline"
+          rows="6"
+          [attr.aria-invalid]="ariaInvalid('message')"
+          [attr.aria-describedby]="describedBy('message')"
+          [formField]="contactForm.message"
+        ></textarea>
+        <p class="counter" aria-hidden="true">
+          {{ texts.counter(contactForm.message().value().length, limits.message) }}
+        </p>
+        <p class="visually-hidden" aria-live="polite">{{ counterAnnouncement() }}</p>
+      </app-labeled-field>
+
+      <button type="submit" class="submit">{{ texts.submit }}</button>
     </form>
   </div>
 </div>

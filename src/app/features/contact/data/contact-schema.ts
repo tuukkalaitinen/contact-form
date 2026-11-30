@@ -82,4 +82,5 @@ export const contactRequestSchema = z.object({
   message,
 });
 
+export type ContactFormValue = z.input<typeof contactFormSchema>;
 export type ContactRequest = z.output<typeof contactRequestSchema>;
