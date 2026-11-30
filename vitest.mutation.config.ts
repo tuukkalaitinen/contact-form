@@ -9,6 +9,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    // @angular/common/http declares injectable services; plain Vitest needs the JIT compiler
+    // loaded to evaluate them, even though these specs don't use dependency injection.
+    setupFiles: ['@angular/compiler'],
     include: ['src/app/features/*/{util,data}/**/*.spec.ts'],
     exclude: ['src/app/features/*/data/contact-api.spec.ts'],
   },

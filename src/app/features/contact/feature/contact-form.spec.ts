@@ -1,7 +1,12 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
 import { ContactForm } from './contact-form';
+import { provideContactForm } from './provide-contact-form';
+
+const API_URL = 'https://api.test/contact';
 
 const t = CONTACT_TEXTS.fields;
 
@@ -14,9 +19,17 @@ interface Rendered {
   blur: (id: string) => Promise<void>;
   submit: () => Promise<void>;
   errorText: (id: string) => string | undefined;
+  settle: () => Promise<void>;
 }
 
 async function render(): Promise<Rendered> {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideContactForm({ apiUrl: API_URL }),
+    ],
+  });
   const fixture = TestBed.createComponent(ContactForm);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
@@ -46,6 +59,7 @@ async function render(): Promise<Rendered> {
       await settle();
     },
     errorText: (id) => el.querySelector(`#${id}-error`)?.textContent.trim(),
+    settle,
   };
 }
 
@@ -60,6 +74,7 @@ async function fillValid(form: Rendered): Promise<void> {
 }
 
 afterEach(() => {
+  TestBed.inject(HttpTestingController).verify(); // no request left unanswered or unexpected
   document.body.innerHTML = '';
 });
 
@@ -224,13 +239,10 @@ describe('ContactForm: submitting', () => {
     expect(form.errorText('email')).toBe(t.email.pattern);
   });
 
-  it('shows no errors and keeps focus where it was when the form is valid', async () => {
+  it('sends nothing while the form is invalid', async () => {
     const form = await render();
-    await fillValid(form);
     await form.submit();
-
-    expect(form.el.querySelector('[id$="-error"]')).toBeNull();
-    expect(document.activeElement).toBe(document.body);
+    TestBed.inject(HttpTestingController).expectNone(API_URL);
   });
 });
 
@@ -253,5 +265,160 @@ describe('ContactForm: message character counter', () => {
     await form.type('message', 'a'.repeat(length));
     const live = form.el.querySelector('[aria-live="polite"]');
     expect(live?.textContent.trim()).toBe(text);
+  });
+});
+
+/**
+ * whenStable() doesn't wait for the form's own submit() promise, so let that promise chain run
+ * (one macrotask) before waiting for rendering.
+ */
+async function afterResponse(form: Rendered): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await form.settle();
+}
+
+describe('ContactForm: sending (R6, R7)', () => {
+  const http = () => TestBed.inject(HttpTestingController);
+
+  /** Fill in, submit, and return the pending request. */
+  async function submitValid(form: Rendered) {
+    await fillValid(form);
+    await form.submit();
+    return http().expectOne(API_URL);
+  }
+
+  /** Answer the pending request and let the form settle. */
+  async function answer(
+    form: Rendered,
+    req: ReturnType<HttpTestingController['expectOne']>,
+    body: string,
+    status = 200,
+  ): Promise<void> {
+    req.flush(body, { status, statusText: String(status) });
+    await afterResponse(form);
+  }
+
+  const alertText = (form: Rendered) => form.el.querySelector('[role="alert"]')?.textContent.trim();
+
+  it('POSTs the normalised values with exactly the six fields', async () => {
+    const form = await render();
+    await form.type('message', '  Hello\r\nthere  ');
+    const req = await submitValid(form);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      firstName: 'Matti',
+      lastName: 'Meikäläinen',
+      city: 'Helsinki',
+      postalCode: '00100',
+      email: 'matti@example.com',
+      message: 'Hello\nthere',
+    });
+    await answer(form, req, 'ok');
+  });
+
+  it('shows "Sending…" and marks the button busy while waiting, without disabling it', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    const button = form.el.querySelector('button[type="submit"]');
+
+    expect(button?.textContent.trim()).toBe(CONTACT_TEXTS.sending);
+    expect(button?.getAttribute('aria-disabled')).toBe('true');
+    expect(button?.hasAttribute('disabled')).toBe(false);
+
+    await answer(form, req, 'ok');
+    expect(button?.textContent.trim()).toBe(CONTACT_TEXTS.submit);
+    expect(button?.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('sends only once when Send is pressed again while waiting', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    await form.submit();
+
+    http().expectNone(API_URL); // the second submit was ignored
+    await answer(form, req, 'ok');
+  });
+
+  it('on success (even a 200 text/plain reply) shows the confirmation, focuses it, empties the form', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    await answer(form, req, 'Hey ya! Great to see you here.');
+
+    const panel = form.el.querySelector<HTMLElement>('.success');
+    expect(panel?.textContent).toContain(CONTACT_TEXTS.success.title);
+    expect(document.activeElement).toBe(panel);
+    expect(form.control('firstName').value).toBe('');
+    expect(form.el.querySelector('[aria-invalid]')).toBeNull(); // reset, not "required" errors
+    expect(alertText(form)).toBe('');
+  });
+
+  it('shows server field errors on the fields and focuses the first one', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    await answer(form, req, '{"errors":{"email":"This address is not accepted"}}', 422);
+
+    expect(form.errorText('email')).toBe('This address is not accepted');
+    expect(form.control('email').getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(form.control('email'));
+    expect(alertText(form)).toBe('');
+  });
+
+  it('clears a server field error once the user edits the field, so they can send again', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    await answer(form, req, '{"errors":{"email":"This address is not accepted"}}', 422);
+
+    await form.type('email', 'other@example.com');
+    expect(form.errorText('email')).toBeUndefined();
+
+    await form.submit();
+    await answer(form, http().expectOne(API_URL), 'ok');
+    expect(form.el.querySelector('.success')).not.toBeNull();
+  });
+
+  it('keeps what the user typed after a failure', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    await answer(form, req, 'Server error', 500);
+    expect(form.control('firstName').value).toBe('Matti');
+  });
+
+  it.each([
+    [400, 'Bad request', CONTACT_TEXTS.alerts.rejected],
+    [422, '{"message":"no field errors"}', CONTACT_TEXTS.alerts.rejected],
+    [429, 'Too many', CONTACT_TEXTS.alerts.rateLimited],
+    [500, 'Server error', CONTACT_TEXTS.alerts.server],
+    [503, 'Unavailable', CONTACT_TEXTS.alerts.server],
+    [404, 'Not found', CONTACT_TEXTS.alerts.unexpected],
+  ])('on %i shows the alert "%s" and keeps focus on Send', async (status, body, text) => {
+    const form = await render();
+    const req = await submitValid(form);
+    const button = form.el.querySelector<HTMLButtonElement>('button[type="submit"]');
+    button?.focus();
+    await answer(form, req, body, status);
+
+    expect(alertText(form)).toBe(text);
+    expect(document.activeElement).toBe(button);
+    expect(form.el.querySelector('.success')).toBeNull();
+  });
+
+  it('on a network failure shows the connection alert', async () => {
+    const form = await render();
+    const req = await submitValid(form);
+    req.error(new ProgressEvent('error'), { status: 0 });
+    await afterResponse(form);
+    expect(alertText(form)).toBe(CONTACT_TEXTS.alerts.network);
+  });
+
+  it('clears the alert when the user tries again, and shows success if that works', async () => {
+    const form = await render();
+    await answer(form, await submitValid(form), 'Server error', 500);
+    expect(alertText(form)).toBe(CONTACT_TEXTS.alerts.server);
+
+    await form.submit();
+    expect(alertText(form)).toBe('');
+    await answer(form, http().expectOne(API_URL), 'ok');
+    expect(form.el.querySelector('.success')).not.toBeNull();
   });
 });

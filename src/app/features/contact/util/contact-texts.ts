@@ -13,6 +13,11 @@ export const CONTACT_TEXTS = {
     'Fill in your details and we will get back to you. All fields are required unless marked optional.',
   optional: 'Optional',
   submit: 'Send',
+  sending: 'Sending…',
+  success: {
+    title: 'Thank you!',
+    body: 'Your message has been sent. We will get back to you soon.',
+  },
   /** Shown under the message as "120 / 1000". Announced only near and at the limit. */
   counter: (length: number, limit: number) => `${length} / ${limit}`,
   counterNearLimit: '100 characters or fewer left',

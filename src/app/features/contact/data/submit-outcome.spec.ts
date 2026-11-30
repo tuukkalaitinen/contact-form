@@ -1,5 +1,12 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom, NEVER, timeout } from 'rxjs';
 import { CONTACT_TEXTS } from '../util';
-import { failureMessage, type SubmitFailure, toSubmitFailure } from './submit-outcome';
+import {
+  failureFromError,
+  failureMessage,
+  type SubmitFailure,
+  toSubmitFailure,
+} from './submit-outcome';
 
 const alerts = CONTACT_TEXTS.alerts;
 
@@ -49,4 +56,33 @@ describe('failureMessage', () => {
   it('gives "invalid" no alert: its errors are shown on the fields', () => {
     expect(failureMessage({ kind: 'invalid', fieldErrors: { email: 'Taken' } })).toBeUndefined();
   });
+});
+
+describe('failureFromError', () => {
+  it('maps an HTTP error by its status and body', () => {
+    const error = new HttpErrorResponse({
+      status: 422,
+      error: '{"errors":{"email":"Taken"}}', // text body: the request uses responseType 'text'
+    });
+    expect(failureFromError(error)).toEqual({ kind: 'invalid', fieldErrors: { email: 'Taken' } });
+  });
+
+  it('maps a network failure (status 0)', () => {
+    expect(failureFromError(new HttpErrorResponse({ status: 0 }))).toEqual({ kind: 'network' });
+  });
+
+  it('maps an RxJS timeout to "timeout"', async () => {
+    // A real timeout: RxJS doesn't support constructing TimeoutError by hand.
+    const error = await firstValueFrom(NEVER.pipe(timeout(0)), { defaultValue: undefined }).catch(
+      (e: unknown) => e,
+    );
+    expect(failureFromError(error)).toEqual({ kind: 'timeout' });
+  });
+
+  it.each([new Error('boom'), 'string', undefined])(
+    'maps anything else (%j) to "unexpected"',
+    (error) => {
+      expect(failureFromError(error)).toEqual({ kind: 'unexpected' });
+    },
+  );
 });

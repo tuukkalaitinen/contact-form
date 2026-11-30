@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["sheriff.config.ts", "vitest.mutation.config.ts"],
-  "ignore": ["src/environments/environment.ts"]
+  "entry": ["sheriff.config.ts", "vitest.mutation.config.ts"]
 }

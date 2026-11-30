@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   form,
   FormField,
@@ -7,13 +17,20 @@ import {
   metadata,
   required,
   validateStandardSchema,
+  type ValidationError,
 } from '@angular/forms/signals';
 import { Title } from '@angular/platform-browser';
+import { firstValueFrom } from 'rxjs';
 import {
   CONTACT_FIELDS,
+  ContactApi,
   type ContactField,
   type ContactFormValue,
   contactFormSchema,
+  failureFromError,
+  failureMessage,
+  type SubmitFailure,
+  toContactRequest,
 } from '../data';
 import { LabeledField } from '../ui';
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
@@ -45,12 +62,20 @@ export class ContactForm {
   protected readonly texts = CONTACT_TEXTS;
   protected readonly limits = FIELD_LIMITS;
 
+  private readonly api = inject(ContactApi);
+  private readonly injector = inject(Injector);
   private readonly model = signal<ContactFormValue>({ ...EMPTY });
+  private readonly successPanel = viewChild<ElementRef<HTMLElement>>('successPanel');
+
+  /** Text for the alert region: submit failures that don't belong to one field. */
+  protected readonly alertMessage = signal<string | undefined>(undefined);
+  protected readonly sent = signal(false);
 
   /**
    * One owner per check: required() owns "required" (and sets the required attribute); the Zod
-   * schema owns format and length. Submitting an invalid form moves focus to the first invalid
-   * field, so keyboard and screen-reader users land on the first thing to fix.
+   * schema owns format and length. An invalid submit focuses the first invalid field, so keyboard
+   * and screen-reader users land on the first thing to fix. FormRoot runs `action` only when the
+   * form is valid, and never twice at once, so double clicks can't send twice.
    */
   protected readonly contactForm = form(
     this.model,
@@ -69,8 +94,7 @@ export class ContactForm {
     },
     {
       submission: {
-        // Step 5 sends the request here and returns server field errors.
-        action: () => Promise.resolve(undefined),
+        action: () => this.send(),
         onInvalid: () => {
           this.focusFirstInvalid();
         },
@@ -109,8 +133,54 @@ export class ContactForm {
     return ids.length > 0 ? ids.join(' ') : null;
   }
 
+  /**
+   * Sends the normalised request. Returns server field errors for Signal Forms to show on the
+   * fields; every other failure goes to the alert, and the user's input is kept for a retry.
+   */
+  private async send(): Promise<ValidationError.WithOptionalFieldTree[] | undefined> {
+    this.alertMessage.set(undefined);
+    this.sent.set(false);
+
+    const request = toContactRequest(this.model());
+    if (!request) return this.fail({ kind: 'unexpected' });
+
+    try {
+      await firstValueFrom(this.api.send(request), { defaultValue: undefined });
+    } catch (error: unknown) {
+      const failure = failureFromError(error);
+      if (failure.kind === 'unexpected') console.error(error);
+      return this.fail(failure);
+    }
+
+    this.contactForm().reset({ ...EMPTY });
+    this.sent.set(true);
+    // The field the user was on has just been emptied: move them to the confirmation.
+    this.afterRender(() => this.successPanel()?.nativeElement.focus());
+    return undefined;
+  }
+
+  private fail(failure: SubmitFailure): ValidationError.WithOptionalFieldTree[] | undefined {
+    if (failure.kind !== 'invalid') {
+      // Focus stays on the Send button: the alert is announced and a retry is one key away.
+      this.alertMessage.set(failureMessage(failure));
+      return undefined;
+    }
+    // Shown on the fields like client-side errors, after which focus moves to the first one.
+    this.afterRender(() => {
+      this.focusFirstInvalid();
+    });
+    return CONTACT_FIELDS.flatMap((field) => {
+      const message = failure.fieldErrors[field];
+      return message ? [{ kind: 'server', message, fieldTree: this.contactForm[field] }] : [];
+    });
+  }
+
   private focusFirstInvalid(): void {
     const first = CONTACT_FIELDS.find((field) => this.contactForm[field]().invalid());
     if (first) this.contactForm[first]().focusBoundControl();
+  }
+
+  private afterRender(callback: () => void): void {
+    afterNextRender(callback, { injector: this.injector });
   }
 }

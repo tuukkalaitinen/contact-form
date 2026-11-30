@@ -25,6 +25,7 @@ test('every field is found by its accessible name', async ({ page }) => {
 });
 
 test('can be filled in and submitted with the keyboard only', async ({ page }) => {
+  await page.route(/beeceptor\.com/, (route) => route.fulfill({ status: 200, body: 'ok' }));
   await page.keyboard.press('Tab');
   await expect(field(page, 'First name')).toBeFocused();
   await page.keyboard.type('Matti');
@@ -43,6 +44,7 @@ test('can be filled in and submitted with the keyboard only', async ({ page }) =
   await page.keyboard.press('Enter');
 
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Thank you!' })).toBeVisible();
 });
 
 test('an invalid submit focuses the first invalid field, and the error state passes axe', async ({

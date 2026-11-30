@@ -11,6 +11,20 @@
   <div class="card-body">
     <p class="lead">{{ texts.intro }}</p>
 
+    <!-- Always in the DOM, so screen readers notice when text appears in it. -->
+    <div class="alert-region" role="alert">
+      @if (alertMessage(); as message) {
+        <p class="alert">{{ message }}</p>
+      }
+    </div>
+
+    @if (sent()) {
+      <div #successPanel class="success" tabindex="-1">
+        <h2 class="success-title">{{ texts.success.title }}</h2>
+        <p>{{ texts.success.body }}</p>
+      </div>
+    }
+
     <!-- The h1 names the form landmark. FormRoot sets novalidate and handles submit. -->
     <form class="form" aria-labelledby="contact-title" [formRoot]="contactForm">
       <app-labeled-field
@@ -120,7 +134,14 @@
         <p class="visually-hidden" aria-live="polite">{{ counterAnnouncement() }}</p>
       </app-labeled-field>
 
-      <button type="submit" class="submit">{{ texts.submit }}</button>
+      <!-- aria-disabled, not disabled, while sending: the button keeps focus. -->
+      <button
+        type="submit"
+        class="submit"
+        [attr.aria-disabled]="contactForm().submitting() ? 'true' : null"
+      >
+        {{ contactForm().submitting() ? texts.sending : texts.submit }}
+      </button>
     </form>
   </div>
 </div>
