@@ -56,10 +56,15 @@ for (const [fg, bg, min, label] of PAIRS) {
   }
   const value = ratio(fgHex, bgHex);
   const ok = value >= min;
-  if (!ok) failed++;
+  if (!ok) {
+    failed++;
+  }
   const line = `${ok ? '✓' : '✗'} ${value.toFixed(2).padStart(5)}:1 (min ${min}:1)  ${label}  ${fg} on ${bg}`;
-  if (ok) console.log(line);
-  else console.error(line);
+  if (ok) {
+    console.log(line);
+  } else {
+    console.error(line);
+  }
 }
 
 if (failed > 0) {

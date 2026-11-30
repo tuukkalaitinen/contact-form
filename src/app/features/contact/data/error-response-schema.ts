@@ -30,8 +30,12 @@ function parseJson(text: string): unknown {
 }
 
 function toEntries(body: z.infer<typeof errorResponseSchema>): [string, string | string[]][] {
-  if ('fieldErrors' in body) return Object.entries(body.fieldErrors);
-  if (Array.isArray(body.errors)) return body.errors.map(({ field, message }) => [field, message]);
+  if ('fieldErrors' in body) {
+    return Object.entries(body.fieldErrors);
+  }
+  if (Array.isArray(body.errors)) {
+    return body.errors.map(({ field, message }) => [field, message]);
+  }
   return Object.entries(body.errors);
 }
 
@@ -41,14 +45,18 @@ const isContactField = (key: string): key is ContactField =>
 /** Field errors from an error response body, or undefined if there are none we can show. */
 export function parseFieldErrors(body: unknown): FieldErrors | undefined {
   const parsed = errorResponseSchema.safeParse(typeof body === 'string' ? parseJson(body) : body);
-  if (!parsed.success) return undefined;
+  if (!parsed.success) {
+    return undefined;
+  }
 
   const fieldErrors: FieldErrors = {};
   for (const [key, value] of toEntries(parsed.data)) {
     const text = (Array.isArray(value) ? (value[0] ?? '') : value)
       .trim()
       .slice(0, MAX_MESSAGE_LENGTH);
-    if (isContactField(key) && text !== '') fieldErrors[key] = text;
+    if (isContactField(key) && text !== '') {
+      fieldErrors[key] = text;
+    }
   }
   return Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined;
 }

@@ -13,20 +13,30 @@ export type SubmitFailure =
  * format yet, so the body only adds field errors when it happens to contain readable ones.
  */
 export function toSubmitFailure(status: number, body: unknown): SubmitFailure {
-  if (status === 0) return { kind: 'network' };
+  if (status === 0) {
+    return { kind: 'network' };
+  }
   if (status === 400 || status === 422) {
     const fieldErrors = parseFieldErrors(body);
     return fieldErrors ? { kind: 'invalid', fieldErrors } : { kind: 'rejected' };
   }
-  if (status === 429) return { kind: 'rate-limited' };
-  if (status >= 500 && status < 600) return { kind: 'server' };
+  if (status === 429) {
+    return { kind: 'rate-limited' };
+  }
+  if (status >= 500 && status < 600) {
+    return { kind: 'server' };
+  }
   return { kind: 'unexpected' };
 }
 
 /** Maps whatever sending threw to a failure: HTTP errors by status, RxJS timeouts, the rest. */
 export function failureFromError(error: unknown): SubmitFailure {
-  if (error instanceof TimeoutError) return { kind: 'timeout' };
-  if (error instanceof HttpErrorResponse) return toSubmitFailure(error.status, error.error);
+  if (error instanceof TimeoutError) {
+    return { kind: 'timeout' };
+  }
+  if (error instanceof HttpErrorResponse) {
+    return toSubmitFailure(error.status, error.error);
+  }
   return { kind: 'unexpected' };
 }
 

@@ -15,7 +15,9 @@ const pageOverflow = (page: Page) =>
 const clippedInCard = (page: Page) =>
   page.evaluate(() => {
     const card = document.querySelector('.card');
-    if (!card) return ['no .card found'];
+    if (!card) {
+      return ['no .card found'];
+    }
     const { left, right } = card.getBoundingClientRect();
     return [...card.querySelectorAll('*')]
       .filter((el) => {

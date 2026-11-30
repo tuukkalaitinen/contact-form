@@ -217,4 +217,12 @@ export default defineConfig([
   },
 
   prettier,
+
+  // ------------------------------------------------- Braces (after Prettier, which turns curly off)
+  // Every if/else/for/while body gets braces, even one line: adding a second line later can't
+  // silently fall outside the condition. The 'all' option is safe alongside Prettier.
+  {
+    files: ['src/**/*.ts', 'e2e/**/*.ts', '*.config.ts', '*.config.mjs', 'scripts/**/*.mjs'],
+    rules: { curly: ['error', 'all'] },
+  },
 ]);

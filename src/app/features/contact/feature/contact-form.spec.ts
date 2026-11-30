@@ -37,7 +37,9 @@ async function render(): Promise<Rendered> {
 
   const control = (id: string): Control => {
     const found = el.querySelector<Control>(`#${id}`);
-    if (!found) throw new Error(`No control #${id}`);
+    if (!found) {
+      throw new Error(`No control #${id}`);
+    }
     return found;
   };
   const settle = () => fixture.whenStable();

@@ -105,7 +105,9 @@ export class ContactForm {
   /** Remaining characters, announced politely only when crossing the thresholds. */
   protected readonly counterAnnouncement = computed(() => {
     const remaining = FIELD_LIMITS.message - this.contactForm.message().value().length;
-    if (remaining <= 0) return CONTACT_TEXTS.counterAtLimit;
+    if (remaining <= 0) {
+      return CONTACT_TEXTS.counterAtLimit;
+    }
     return remaining <= NEAR_LIMIT ? CONTACT_TEXTS.counterNearLimit : '';
   });
 
@@ -142,13 +144,17 @@ export class ContactForm {
     this.sent.set(false);
 
     const request = toContactRequest(this.model());
-    if (!request) return this.fail({ kind: 'unexpected' });
+    if (!request) {
+      return this.fail({ kind: 'unexpected' });
+    }
 
     try {
       await firstValueFrom(this.api.send(request), { defaultValue: undefined });
     } catch (error: unknown) {
       const failure = failureFromError(error);
-      if (failure.kind === 'unexpected') console.error(error);
+      if (failure.kind === 'unexpected') {
+        console.error(error);
+      }
       return this.fail(failure);
     }
 
@@ -177,7 +183,9 @@ export class ContactForm {
 
   private focusFirstInvalid(): void {
     const first = CONTACT_FIELDS.find((field) => this.contactForm[field]().invalid());
-    if (first) this.contactForm[first]().focusBoundControl();
+    if (first) {
+      this.contactForm[first]().focusBoundControl();
+    }
   }
 
   private afterRender(callback: () => void): void {
