@@ -300,7 +300,7 @@ describe('ContactForm: sending (R6, R7)', () => {
 
   const alertText = (form: Rendered) => form.el.querySelector('[role="alert"]')?.textContent.trim();
 
-  it('POSTs the normalised values with exactly the six fields', async () => {
+  it('POSTs the canonicalised values with exactly the six fields', async () => {
     const form = await render();
     await form.type('message', '  Hello\r\nthere  ');
     const req = await submitValid(form);

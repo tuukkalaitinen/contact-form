@@ -44,7 +44,7 @@ describe('contactFormSchema (attached to the form)', () => {
     expect(contactFormSchema.safeParse(valid).success).toBe(true);
   });
 
-  it('validates the normalised value, so surrounding spaces are not an error', () => {
+  it('validates the canonicalised value, so surrounding spaces are not an error', () => {
     expect(contactFormSchema.safeParse({ ...valid, firstName: '  Matti ' }).success).toBe(true);
   });
 
@@ -76,7 +76,7 @@ describe('contactFormSchema (attached to the form)', () => {
     );
   });
 
-  it('counts the limit after normalising, so padding does not count', () => {
+  it('counts the limit after canonicalising, so padding does not count', () => {
     const name = `  ${'a'.repeat(FIELD_LIMITS.firstName)}  `;
     expect(errorsFor(contactFormSchema, { ...valid, firstName: name }, 'firstName')).toEqual([]);
   });
@@ -103,7 +103,7 @@ describe('contactRequestSchema (what is sent)', () => {
     expect(contactRequestSchema.safeParse({ ...valid, message: '' }).success).toBe(true);
   });
 
-  it('outputs normalised values', () => {
+  it('outputs canonicalised values', () => {
     const result = contactRequestSchema.parse({
       ...valid,
       firstName: '  Anna   Liisa ',

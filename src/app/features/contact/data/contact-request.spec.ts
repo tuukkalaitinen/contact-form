@@ -10,7 +10,7 @@ const value = {
 };
 
 describe('toContactRequest', () => {
-  it('returns the normalised request body with exactly the six fields', () => {
+  it('returns the canonicalised request body with exactly the six fields', () => {
     expect(toContactRequest({ ...value, extra: 'x' })).toEqual({ ...value, firstName: 'Matti' });
   });
 

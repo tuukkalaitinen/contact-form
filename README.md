@@ -43,7 +43,7 @@ Lighthouse in another.
 | Inputs for first name, last name, city, postal code, email, textarea | `ContactForm` with Signal Forms. The textarea is labelled "Message" (see [Assumptions](#assumptions))                | unit + e2e                                                        |
 | Only the textarea optional                                           | `required()` on five fields sets the `required` attribute; the textarea's label says "Optional"                      | unit (each field), e2e by accessible name                         |
 | All inputs accessible                                                | Real labels, `autocomplete`, `aria-invalid`, `aria-describedby` (hint, then error), focus on the first invalid field | ESLint template a11y rules, axe in 5 states, Lighthouse 100       |
-| Validation so no unrequired data is added                            | Allowlist patterns, length limits, normalisation, unknown keys stripped ([Validation](#validation-and-security))     | 155 pure unit tests, mutation score 100 %                         |
+| Validation so no unrequired data is added                            | Allowlist patterns, length limits, canonicalisation, unknown keys stripped ([Validation](#validation-and-security))  | 155 pure unit tests, mutation score 100 %                         |
 | Styles: nice and accessible                                          | Clean card layout; design tokens with measured contrast                                                              | `npm run lint:contrast` (17 pairs), axe colour-contrast           |
 | Send the form data to the endpoint                                   | `HttpClient` POST of JSON; URL passed in with `provideContactForm({ apiUrl })`                                       | unit (`HttpTestingController`), e2e (`page.route`), one real send |
 | Error handling for the submit                                        | Server field errors, 400/422, 429, 5xx, network, timeout, unexpected ([Submitting](#submitting-and-error-handling))  | unit per status, e2e per kind                                     |
@@ -91,7 +91,7 @@ rejected:
 | Email            | One `@`, no spaces or angle brackets, a top-level domain of 2+ letters (Angular's `email` validator accepts `a@b`)       | 254  | Enter an email address like name@example.com                                  |
 | Message          | Anything except `<` `>`, control characters other than newline and tab, and Unicode bidi overrides (`evil\u202Etxt.exe`) | 1000 | Message cannot contain the characters < or >, or invisible control characters |
 
-- **Normalised before checking and sending**: Unicode NFC, whitespace collapsed and trimmed (the
+- **Canonicalised before checking and sending**: Unicode NFC, whitespace collapsed and trimmed (the
   message keeps its line breaks). `"  Matti "` is valid and sent as `"Matti"`.
 - **Only the six fields are ever sent.** The request body is `contactRequestSchema.parse(value)`, and
   Zod drops unknown keys.
@@ -210,7 +210,7 @@ src/app/
     feature/  ContactForm             form state, submit, focus handling; provideContactForm()
     ui/       LabeledField            label, hint, error, Optional marker (presentational)
     data/     ContactApi, Zod schemas, request mapping, error parsing, outcome mapping
-    util/     patterns, limits, normalisation, all UI texts
+    util/     patterns, limits, canonicalisation, all UI texts
 src/styles/   tokens.css (the only raw colours), base.css
 ```
 
@@ -230,7 +230,7 @@ src/styles/   tokens.css (the only raw colours), base.css
 - **Signal Forms over Reactive Forms**: the current Angular direction, less code, built-in
   submission state and server-error mapping. Reactive Forms would work the same way.
 - **Zod at the boundary**: one schema validates the form (through Signal Forms'
-  `validateStandardSchema`), normalises and strips the request, and a second one parses the server's
+  `validateStandardSchema`), canonicalises and strips the request, and a second one parses the server's
   untrusted error body.
 - **Mutation testing**: coverage shows which lines ran; Stryker shows whether the tests would notice a
   bug. It mutates the validation and error-mapping code (`{5}` → `{4}`, a dropped `trim()`, a flipped

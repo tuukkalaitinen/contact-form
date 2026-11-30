@@ -7,4 +7,4 @@ export {
   POSTAL_CODE_PATTERN,
 } from './contact-patterns';
 export { CONTACT_TEXTS } from './contact-texts';
-export { normalizeMultiLine, normalizeSingleLine } from './normalize-text';
+export { canonicalizeMultiLine, canonicalizeSingleLine } from './canonicalize-text';

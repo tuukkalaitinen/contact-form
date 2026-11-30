@@ -6,8 +6,8 @@ import {
   FIELD_LIMITS,
   FORBIDDEN_IN_MESSAGE,
   NAME_PATTERN,
-  normalizeMultiLine,
-  normalizeSingleLine,
+  canonicalizeMultiLine,
+  canonicalizeSingleLine,
   POSTAL_CODE_PATTERN,
 } from '../util';
 
@@ -28,8 +28,8 @@ const t = CONTACT_TEXTS.fields;
 const isEmptyOrMatching = (pattern: RegExp) => (value: string) =>
   value === '' || pattern.test(value);
 
-/** Normalise first: every check after overwrite() sees the cleaned-up value. */
-const singleLine = () => z.string().overwrite(normalizeSingleLine);
+/** Canonicalise first: every check after overwrite() sees the cleaned-up value. */
+const singleLine = () => z.string().overwrite(canonicalizeSingleLine);
 
 const firstName = singleLine()
   .max(FIELD_LIMITS.firstName, { error: t.firstName.tooLong })
@@ -53,7 +53,7 @@ const email = singleLine()
 
 const message = z
   .string()
-  .overwrite(normalizeMultiLine)
+  .overwrite(canonicalizeMultiLine)
   .max(FIELD_LIMITS.message, { error: t.message.tooLong })
   .refine((value) => !FORBIDDEN_IN_MESSAGE.test(value), { error: t.message.forbidden });
 

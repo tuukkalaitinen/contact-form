@@ -1,7 +1,7 @@
 /**
  * Allowlist patterns: each says what a valid value looks like, and everything else is rejected.
- * They test normalised values (see normalize-text.ts). Every pattern is a single character class
- * repeated once, so matching time is linear: no catastrophic backtracking (ReDoS).
+ * They test canonicalised values (see canonicalize-text.ts). Every pattern is a single character
+ * class repeated once, so matching time is linear: no catastrophic backtracking (ReDoS).
  */
 
 /** Letters in any language, then letters, combining marks, spaces, hyphens, ' and ’. */

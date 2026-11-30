@@ -134,7 +134,7 @@ export class ContactForm {
   }
 
   /**
-   * Sends the normalised request. Returns server field errors for Signal Forms to show on the
+   * Sends the canonicalised request. Returns server field errors for Signal Forms to show on the
    * fields; every other failure goes to the alert, and the user's input is kept for a retry.
    */
   private async send(): Promise<ValidationError.WithOptionalFieldTree[] | undefined> {
