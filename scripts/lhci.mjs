@@ -2,7 +2,6 @@
 // (WSL and CI images usually have none). Reports stay on disk: upload target is "filesystem".
 import { spawnSync } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
-import process from 'node:process';
 import { chromium } from '@playwright/test';
 
 const result = spawnSync('npx', ['lhci', 'autorun'], {

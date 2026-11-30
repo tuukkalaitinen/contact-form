@@ -5,14 +5,25 @@
     "no-empty-source": null,
     "declaration-no-important": true,
     "selector-pseudo-element-disallowed-list": ["ng-deep"],
-    "selector-type-no-unknown": [true, { "ignore": ["custom-elements"] }],
+    "selector-type-no-unknown": [
+      true,
+      {
+        "ignore": ["custom-elements"]
+      }
+    ],
     "max-nesting-depth": 3,
     "selector-max-compound-selectors": 3,
     "color-named": "never",
     "declaration-property-unit-allowed-list": {
       "font-size": ["rem", "em", "%"],
       "/^(margin|padding|gap|row-gap|column-gap)/": ["rem", "em", "%"]
-    }
+    },
+    "value-keyword-case": [
+      "lower",
+      {
+        "ignoreProperties": ["font-family", "/^--font-family/"]
+      }
+    ]
   },
   "overrides": [
     {

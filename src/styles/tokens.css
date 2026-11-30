@@ -1,0 +1,61 @@
+/*
+ * Design tokens. The only file with raw colour values (Stylelint forbids them in src/app/).
+ * Colours are a calm blue palette; ratios are WCAG contrast, checked by
+ * `npm run lint:contrast` (scripts/check-contrast.mjs), not just written here.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-page: #f4f2f1;
+  --color-surface: #fff;
+  --color-header: #00005e; /* white text: 18.1:1 */
+  --color-band: #dcedff; /* text: 14.6:1 */
+
+  /* Text */
+  --color-text: #1a1a1a; /* on surface: 17.4:1 */
+  --color-text-muted: #5a575c; /* on surface: 7.1:1, on band: 6.0:1 */
+  --color-on-header: #fff;
+
+  /* Controls (1.4.11 needs >= 3:1) */
+  --color-border: #767579; /* on surface: 4.6:1, a safe margin over the 3:1 needed */
+  --color-primary: #0000a0; /* on surface: 13.9:1 */
+  --color-primary-hover: #00005e;
+  --color-on-primary: #fff; /* on primary: 13.9:1 */
+  --color-focus: #0000a0;
+
+  /* Feedback */
+  --color-error: #b00020; /* on surface: 7.3:1, on error surface: 6.4:1 */
+  --color-error-surface: #fdecee;
+  --color-success: #0b6b2f; /* on surface: 6.7:1, on success surface: 5.9:1 */
+  --color-success-surface: #e7f5ec;
+
+  /* Typography: rem keeps text zoomable; small vw terms only (1.4.4) */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-small: 0.9375rem;
+  --font-size-body: 1rem;
+  --font-size-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --font-size-title: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+  --font-weight-bold: 700;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+
+  /* Shape and sizing */
+  --radius-control: 0.25rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 999rem;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --control-min-height: 3rem; /* 48 px: well above 24 px (2.5.8) */
+  --card-max-width: 40rem;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 12%), 0 4px 16px rgb(0 0 0 / 6%);
+}

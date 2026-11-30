@@ -17,9 +17,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "check": "npm run format:check && npm run lint && npm run lint:styles && npm run typecheck:tools && npm run knip && npm run test:ci && npm run build",
+    "check": "npm run format:check && npm run lint && npm run lint:styles && npm run lint:contrast && npm run typecheck:tools && npm run knip && npm run test:ci && npm run build",
     "verify": "npm run check && npm run e2e && npm run a11y:lh && npm run test:mutation",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint:contrast": "node scripts/check-contrast.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,html}": [
@@ -75,6 +76,7 @@
     "eslint-plugin-check-file": "^3.3.2",
     "eslint-plugin-import-x": "^4.18.1",
     "eslint-plugin-rxjs-x": "^1.0.7",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.0",
     "knip": "^6.49.0",

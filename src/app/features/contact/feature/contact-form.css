@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+/* The card takes its width from its parent, never from its content, so its body can be a
+   size container without becoming circular. */
+.card {
+  inline-size: min(100% - 2 * var(--space-4), var(--card-max-width));
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-header {
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-header);
+  color: var(--color-on-header);
+}
+
+.card-title {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.card-band {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-band);
+}
+
+.band-title {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.card-body {
+  container: contact-form / inline-size;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.lead {
+  font-size: var(--font-size-lead);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+/* Responds to the card body's own width, not the viewport. Step 4 adds the field rows. */
+@container contact-form (inline-size < 24rem) {
+  .lead {
+    font-size: var(--font-size-body);
+  }
+}
+
+@media (forced-colors: active) {
+  .card {
+    border: var(--border-width) solid CanvasText;
+  }
+}
