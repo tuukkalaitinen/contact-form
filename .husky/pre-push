@@ -1,0 +1,2 @@
+# Real-browser checks (Playwright + axe) before code leaves this machine.
+npm run e2e

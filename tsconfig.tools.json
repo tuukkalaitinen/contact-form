@@ -1,0 +1,9 @@
+/* Playwright tests and root-level config files: type-checked and linted like src/. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/tools",
+    "types": ["node"]
+  },
+  "include": ["e2e/**/*.ts", "*.config.ts"]
+}

@@ -6,7 +6,35 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:ci": "ng test --watch=false --coverage",
+    "test:mutation": "stryker run",
+    "e2e": "playwright test",
+    "a11y:lh": "ng build && node scripts/lhci.mjs",
+    "typecheck:tools": "tsc -p tsconfig.tools.json --noEmit",
+    "lint": "ng lint --max-warnings 0",
+    "lint:styles": "stylelint \"src/**/*.css\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "check": "npm run format:check && npm run lint && npm run lint:styles && npm run typecheck:tools && npm run knip && npm run test:ci && npm run build",
+    "verify": "npm run check && npm run e2e && npm run a11y:lh && npm run test:mutation",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,html}": [
+      "prettier --write",
+      "eslint --fix --max-warnings 0"
+    ],
+    "src/**/*.css": [
+      "prettier --write",
+      "stylelint --fix"
+    ],
+    "{e2e/**/*.ts,*.config.ts}": [
+      "prettier --write",
+      "eslint --fix --max-warnings 0"
+    ],
+    "*.{json,md,yml,yaml,js,mjs}": "prettier --write"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
@@ -16,17 +44,46 @@
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@angular-eslint/builder": "^22.8.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
+    "@softarc/eslint-plugin-sheriff": "^0.20.1",
+    "@softarc/sheriff-core": "^0.20.1",
+    "@stryker-mutator/api": "^10.1.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-check-file": "^3.3.2",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-rxjs-x": "^1.0.7",
+    "husky": "^9.1.7",
     "jsdom": "^31.0.0",
+    "knip": "^6.49.0",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.8.1",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard": "^41.1.0",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.0.0"
   }
 }

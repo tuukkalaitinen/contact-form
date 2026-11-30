@@ -1,0 +1,10 @@
+dist/
+coverage/
+reports/
+playwright-report/
+test-results/
+.lighthouseci/
+.stryker-tmp/
+.angular/
+package-lock.json
+C:*
