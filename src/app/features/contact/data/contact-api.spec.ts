@@ -2,8 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, TimeoutError } from 'rxjs';
-import { ContactApi, SEND_TIMEOUT_MS } from './contact-api';
-import { CONTACT_API_URL } from './contact-api-url';
+import { CONTACT_API_URL, ContactApi, SEND_TIMEOUT_MS } from './contact-api';
 import type { ContactRequest } from './contact-schema';
 
 const URL = 'https://api.test/contact';

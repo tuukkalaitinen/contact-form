@@ -1,10 +1,9 @@
-export { ContactApi } from './contact-api';
-export { CONTACT_API_URL } from './contact-api-url';
-export { toContactRequest } from './contact-request';
+export { CONTACT_API_URL, ContactApi } from './contact-api';
 export {
   CONTACT_FIELDS,
   type ContactField,
   type ContactFormValue,
   contactFormSchema,
+  toContactRequest,
 } from './contact-schema';
-export { failureFromError, failureMessage, type SubmitFailure } from './submit-outcome';
+export { failureFromError, failureMessage, type SubmitFailure } from './submit-failure';

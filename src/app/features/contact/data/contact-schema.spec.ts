@@ -1,5 +1,10 @@
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
-import { CONTACT_FIELDS, contactFormSchema, contactRequestSchema } from './contact-schema';
+import {
+  CONTACT_FIELDS,
+  contactFormSchema,
+  contactRequestSchema,
+  toContactRequest,
+} from './contact-schema';
 
 const fieldTexts = CONTACT_TEXTS.fields;
 
@@ -122,5 +127,15 @@ describe('contactRequestSchema (what is sent)', () => {
 
   it.each([null, undefined, 'text', 42, { ...valid, firstName: 42 }])('rejects %j', (value) => {
     expect(contactRequestSchema.safeParse(value).success).toBe(false);
+  });
+});
+
+describe('toContactRequest', () => {
+  it('returns the canonicalised request body with exactly the six fields', () => {
+    expect(toContactRequest({ ...valid, firstName: ' Matti ', extra: 'x' })).toEqual(valid);
+  });
+
+  it('returns undefined when the value is not valid', () => {
+    expect(toContactRequest({ ...valid, postalCode: '123' })).toBeUndefined();
   });
 });

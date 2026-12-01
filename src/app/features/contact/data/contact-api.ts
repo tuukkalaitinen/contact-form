@@ -1,8 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import { map, type Observable, timeout } from 'rxjs';
-import { CONTACT_API_URL } from './contact-api-url';
 import type { ContactRequest } from './contact-schema';
+
+/**
+ * Where the form is sent. Provided by the app root through provideContactForm(), so this feature
+ * never imports the app's environment file (Sheriff: features don't depend on the root).
+ */
+export const CONTACT_API_URL = new InjectionToken<string>('CONTACT_API_URL');
 
 /** Give up after this long; the user gets a "took too long" alert and can try again. */
 export const SEND_TIMEOUT_MS = 10_000;

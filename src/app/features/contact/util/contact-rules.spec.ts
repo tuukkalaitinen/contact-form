@@ -5,7 +5,7 @@ import {
   FORBIDDEN_IN_MESSAGE,
   NAME_PATTERN,
   POSTAL_CODE_PATTERN,
-} from './contact-patterns';
+} from './contact-rules';
 
 describe('NAME_PATTERN', () => {
   it.each(['Matti', 'Äijälä', 'Anna-Liisa', "O'Brien", 'O’Brien', 'Jean Luc', 'Zoë', 'Ōtomo'])(

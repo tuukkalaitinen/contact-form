@@ -7,13 +7,14 @@ import { noDependencies, sameTag, type SheriffConfig } from '@softarc/sheriff-co
  * Importing a file inside another module directly (a "deep import") is an error.
  *
  *   src/app/
- *     core/                      app-wide singletons (interceptors, error handling)
- *     shared/ui/  shared/util/   reusable, feature-agnostic code
- *     features/<feature>/
- *       feature/                 routed pages ("smart" components)
- *       ui/                      presentational components (input/output only)
- *       data/                    API services, Zod schemas, stores
- *       util/                    pure helpers
+ *     features/contact/
+ *       feature/   the form component and provideContactForm() (the feature's public API)
+ *       ui/        presentational components (inputs only): LabeledField
+ *       data/      the API service, Zod schemas, mapping of failures
+ *       util/      pure helpers and constants: rules, texts, canonicalisation
+ *
+ * The `core` and `shared` entries are not used yet; they say where app-wide singletons and code
+ * shared between features would go, and which rules would apply to them.
  */
 export const config: SheriffConfig = {
   modules: {
@@ -24,7 +25,7 @@ export const config: SheriffConfig = {
     },
   },
   depRules: {
-    // app.ts, app.config.ts and app.routes.ts may wire everything together
+    // app.ts and app.config.ts may wire everything together
     root: ['type:core', 'type:feature', 'scope:shared'],
 
     // Scope: a feature may use itself and shared code, never another feature

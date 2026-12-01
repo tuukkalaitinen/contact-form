@@ -1,4 +1,6 @@
 /**
+ * The validation rules for the six fields: allowlist patterns and length limits.
+ *
  * Allowlist patterns: each says what a valid value looks like, and everything else is rejected.
  * They test canonicalised values (see canonicalize-text.ts). Every pattern is a single character
  * class repeated once, so matching time is linear: no catastrophic backtracking (ReDoS).
@@ -27,6 +29,7 @@ export const EMAIL_PATTERN =
  */
 export const FORBIDDEN_IN_MESSAGE = /[<>‪-‮⁦-⁩]|[^\P{Cc}\n\t]/u;
 
+/** Maximum lengths, as the maxlength attribute and as the schema's .max() check. */
 export const FIELD_LIMITS = {
   firstName: 50,
   lastName: 50,

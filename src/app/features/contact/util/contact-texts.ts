@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from './contact-patterns';
+import { FIELD_LIMITS } from './contact-rules';
 
 /**
  * Every user-facing string of the contact feature, in one place. The language and the sixth

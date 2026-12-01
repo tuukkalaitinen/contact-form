@@ -6,7 +6,7 @@ import {
   failureMessage,
   type SubmitFailure,
   toSubmitFailure,
-} from './submit-outcome';
+} from './submit-failure';
 
 const alerts = CONTACT_TEXTS.alerts;
 

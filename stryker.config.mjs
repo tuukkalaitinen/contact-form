@@ -12,7 +12,6 @@ const config = {
     '!src/app/features/*/{util,data}/**/*.spec.ts',
     '!src/app/features/*/{util,data}/**/index.ts',
     '!src/app/features/*/data/contact-api.ts',
-    '!src/app/features/*/data/contact-api-url.ts',
   ],
   coverageAnalysis: 'perTest',
   incremental: true,
