@@ -186,9 +186,11 @@ The script checks 17 pairs in all and fails the build on any miss.
    checks a subset of axe's rules, so axe is the real gate.
 4. **Manual**, because no tool can tell whether a message makes sense:
 
-   - [ ] NVDA + Chrome, keyboard only: each field is read as e.g. "First name, edit, required"
-   - [ ] An invalid submit lands on the first invalid field and its error is read
-   - [ ] A server error alert is announced once; the confirmation is read when it gets focus
+   - [x] NVDA + Chrome (1.12.), keyboard only: each field is read as e.g. "First name, edit,
+         required"
+   - [x] An invalid submit lands on the first invalid field and its error is read
+   - [x] A server error alert is announced once; the confirmation is read when it gets focus
+         (against a local mock of the endpoint, so no test traffic reached the real one)
    - [x] 200 % and 400 % browser zoom (1.12.): nothing cut off, no horizontal scrolling
    - [x] NVDA + Chrome (1.12.), message counter: at normal typing speed the "near the limit"
          announcement was cut off by NVDA's keystroke echo; fixed by announcing the remaining count
