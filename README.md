@@ -93,8 +93,10 @@ rejected:
 
 - **Canonicalised before checking and sending**: Unicode NFC, whitespace collapsed and trimmed (the
   message keeps its line breaks). `"  Matti "` is valid and sent as `"Matti"`.
-- **Only the six fields are ever sent.** The request body is `contactRequestSchema.parse(value)`, and
-  Zod drops unknown keys.
+- **Only the six fields are ever sent.** The request body is the output of
+  `contactRequestSchema.safeParse(value)` (in `toContactRequest`), and Zod drops unknown keys.
+- **The field keeps what the user typed.** Validation and sending use a canonicalised copy; the
+  form's model is never rewritten, so typing isn't fought (a space typed before "York" stays).
 - **No ReDoS.** Every pattern is one character class repeated once, so matching time is linear.
 - **One owner per check**: `required()` from Signal Forms owns "required"; the Zod schema owns format
   and length. No field ever shows two messages for one problem.
