@@ -156,7 +156,7 @@ is cited, so 2.2 AA is the target to build for now.
 | 3.3.1 Error identification                             | Text error per field; focus moves to the first invalid field                                                   | unit, e2e                                  |
 | 3.3.2 Labels or instructions                           | Visible labels, format hints, "All fields are required unless marked optional"                                 | unit                                       |
 | 3.3.3 Error suggestion                                 | Every message says how to fix it                                                                               | unit asserts the exact texts               |
-| 4.1.3 Status messages                                  | Persistent `role="alert"` region; the message counter speaks only at 100 left and at the limit                 | unit                                       |
+| 4.1.3 Status messages                                  | Persistent `role="alert"`; counter speaks in the last 100 characters, when typing pauses                       | unit                                       |
 
 Beyond AA: `prefers-reduced-motion`, `forced-colors` (Windows High Contrast) and `color-scheme`.
 

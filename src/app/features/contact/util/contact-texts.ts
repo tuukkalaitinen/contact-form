@@ -18,10 +18,12 @@ export const CONTACT_TEXTS = {
     title: 'Thank you!',
     body: 'Your message has been sent. We will get back to you soon.',
   },
-  /** Shown under the message as "120 / 1000". Announced only near and at the limit. */
+  /** Shown under the message as "120 / 1000". Not announced: see counterRemaining. */
   counter: (length: number, limit: number) => `${length} / ${limit}`,
-  counterNearLimit: '100 characters or fewer left',
-  counterAtLimit: 'Character limit reached',
+  /** Announced once typing pauses, in the last 100 characters only. */
+  counterRemaining: (remaining: number) =>
+    remaining === 1 ? '1 character left' : `${remaining} characters left`,
+  counterAtLimit: 'No characters left',
 
   fields: {
     firstName: {

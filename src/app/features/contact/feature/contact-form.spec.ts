@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
-import { ContactForm } from './contact-form';
+import { ANNOUNCE_AFTER_PAUSE_MS, ContactForm } from './contact-form';
 import { provideContactForm } from './provide-contact-form';
 
 const API_URL = 'https://api.test/contact';
@@ -259,16 +259,66 @@ describe('ContactForm: message character counter', () => {
     );
   });
 
-  it.each([
-    [FIELD_LIMITS.message - 101, ''],
-    [FIELD_LIMITS.message - 100, CONTACT_TEXTS.counterNearLimit],
-    [FIELD_LIMITS.message - 1, CONTACT_TEXTS.counterNearLimit],
-    [FIELD_LIMITS.message, CONTACT_TEXTS.counterAtLimit],
-  ])('announces politely only near the limit (%i characters)', async (length, text) => {
-    const form = await render();
-    await form.type('message', 'a'.repeat(length));
-    const live = form.el.querySelector('[aria-live="polite"]');
-    expect(live?.textContent.trim()).toBe(text);
+  describe('screen reader announcement', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /**
+     * Fake timers from the very start, so the debounce never holds a real timer. They also tick
+     * along with real time, which rendering needs; the pause itself is skipped instantly.
+     */
+    async function renderWithFakeTimers(): Promise<Rendered> {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      return render();
+    }
+
+    const announced = (form: Rendered) =>
+      form.el.querySelector('[aria-live="polite"]')?.textContent.trim();
+
+    /** Types without waiting, as a fast typist would: only the pause is simulated. */
+    async function typeFast(form: Rendered, length: number): Promise<void> {
+      const box = form.control('message');
+      box.value = 'a'.repeat(length);
+      box.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(50);
+    }
+
+    async function pause(): Promise<void> {
+      await vi.advanceTimersByTimeAsync(ANNOUNCE_AFTER_PAUSE_MS);
+    }
+
+    it.each([
+      [FIELD_LIMITS.message - 101, ''],
+      [FIELD_LIMITS.message - 100, CONTACT_TEXTS.counterRemaining(100)],
+      [FIELD_LIMITS.message - 1, '1 character left'],
+      [FIELD_LIMITS.message, CONTACT_TEXTS.counterAtLimit],
+    ])('after a pause at %i characters, says "%s"', async (length, text) => {
+      const form = await renderWithFakeTimers();
+      await typeFast(form, length);
+      await pause();
+      expect(announced(form)).toBe(text);
+    });
+
+    it('stays silent while typing continues, so speech is not cut off', async () => {
+      const form = await renderWithFakeTimers();
+      for (const length of [950, 960, 970, 980]) {
+        await typeFast(form, length); // each keystroke well inside the pause
+      }
+      expect(announced(form)).toBe('');
+      await pause();
+      expect(announced(form)).toBe(CONTACT_TEXTS.counterRemaining(20));
+    });
+
+    it('announces a new count at every pause, so a missed one is repeated', async () => {
+      const form = await renderWithFakeTimers();
+      await typeFast(form, 960);
+      await pause();
+      expect(announced(form)).toBe(CONTACT_TEXTS.counterRemaining(40));
+      await typeFast(form, 990);
+      await pause();
+      expect(announced(form)).toBe(CONTACT_TEXTS.counterRemaining(10));
+    });
   });
 });
 

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   form,
   FormField,
@@ -20,7 +21,7 @@ import {
   type ValidationError,
 } from '@angular/forms/signals';
 import { Title } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
+import { debounceTime, firstValueFrom, map } from 'rxjs';
 import {
   CONTACT_FIELDS,
   ContactApi,
@@ -50,6 +51,18 @@ const EMPTY: ContactFormValue = {
 const HINTED: readonly ContactField[] = ['postalCode', 'email'];
 
 const NEAR_LIMIT = 100;
+
+/** How long typing must pause before the remaining characters are announced. */
+export const ANNOUNCE_AFTER_PAUSE_MS = 1000;
+
+/** What a screen reader hears about the message length: nothing until the last 100 characters. */
+function counterAnnouncementFor(length: number): string {
+  const remaining = FIELD_LIMITS.message - length;
+  if (remaining <= 0) {
+    return CONTACT_TEXTS.counterAtLimit;
+  }
+  return remaining <= NEAR_LIMIT ? CONTACT_TEXTS.counterRemaining(remaining) : '';
+}
 
 @Component({
   selector: 'app-contact-form',
@@ -102,14 +115,20 @@ export class ContactForm {
     },
   );
 
-  /** Remaining characters, announced politely only when crossing the thresholds. */
-  protected readonly counterAnnouncement = computed(() => {
-    const remaining = FIELD_LIMITS.message - this.contactForm.message().value().length;
-    if (remaining <= 0) {
-      return CONTACT_TEXTS.counterAtLimit;
-    }
-    return remaining <= NEAR_LIMIT ? CONTACT_TEXTS.counterNearLimit : '';
-  });
+  private readonly messageLength = computed(() => this.contactForm.message().value().length);
+
+  /**
+   * Remaining characters for the polite live region, updated only once typing pauses. Screen
+   * readers cut off speech at every keystroke (NVDA's default), so a message set mid-typing is
+   * lost. The number differs at each pause, so a missed announcement is repeated at the next one.
+   */
+  protected readonly counterAnnouncement = toSignal(
+    toObservable(this.messageLength).pipe(
+      debounceTime(ANNOUNCE_AFTER_PAUSE_MS),
+      map(counterAnnouncementFor),
+    ),
+    { initialValue: '' },
+  );
 
   constructor() {
     // Page title matches the h1 (2.4.2), from the same string.
