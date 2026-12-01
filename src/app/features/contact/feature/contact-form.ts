@@ -87,8 +87,8 @@ export class ContactForm {
   /**
    * Errors are shown only after Send has been pressed, not when a field loses focus. Showing them
    * on blur changed the field just left while focus was already on the next one, and NVDA then
-   * sometimes read the previous field's hint again (the GOV.UK Design System validates on submit
-   * for the same reason). Reset after a successful send.
+   * sometimes read the previous field's hint again. The GOV.UK Design System also validates on
+   * submit. Reset after a successful send.
    */
   private readonly submitAttempted = signal(false);
 
