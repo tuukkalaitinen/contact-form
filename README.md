@@ -51,12 +51,12 @@ Lighthouse in another.
 | Styles: nice and accessible                                          | Clean card layout; design tokens with measured contrast                                                              | `npm run lint:contrast` (17 pairs), axe colour-contrast           |
 | Send the form data to the endpoint                                   | `HttpClient` POST of JSON; URL passed in with `provideContactForm({ apiUrl })`                                       | unit (`HttpTestingController`), e2e (`page.route`), one real send |
 | Error handling for the submit                                        | Server field errors, 400/422, 429, 5xx, network, timeout, unexpected ([Submitting](#submitting-and-error-handling))  | unit per status, e2e per kind                                     |
-| Tests for the key requirements                                       | 223 unit tests, 16 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
+| Tests for the key requirements                                       | 226 unit tests, 16 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
 
 ## Assumptions
 
-Asked of the contact person on 30.11.; until answered, the form uses these. All UI text lives in
-`src/app/features/contact/util/contact-texts.ts`, so each change is small.
+Asked on 30.11. and confirmed by the company on 1.12. All UI text lives in
+`src/app/features/contact/util/contact-texts.ts`, so a change would be small.
 
 1. **The sixth field is "Message".** The brief calls it "Textarea", which names the input type, not its
    purpose (WCAG 2.4.6 asks for labels that describe purpose). That makes this a contact form, so the
@@ -64,6 +64,8 @@ Asked of the contact person on 30.11.; until answered, the form uses these. All 
 2. **English** UI.
 3. **JSON keys** `firstName`, `lastName`, `city`, `postalCode`, `email`, `message`.
 4. **Finnish postal codes**: exactly five digits.
+5. **Errors are decided by the HTTP status.** The endpoint has no documented error format, so a
+   response body is only used when it happens to contain readable field errors.
 
 ## The endpoint
 
@@ -102,6 +104,9 @@ rejected:
 - **The field keeps what the user typed.** Validation and sending use a canonicalised copy; the
   form's model is never rewritten, so typing isn't fought (a space typed before "York" stays).
 - **No ReDoS.** Every pattern is one character class repeated once, so matching time is linear.
+- **Errors appear when Send is pressed**, not when a field loses focus, and then update as the user
+  fixes them. Changing the field just left, while focus was already on the next one, made NVDA
+  sometimes read the previous field's hint again (found in manual testing).
 - **One owner per check**: `required()` from Signal Forms owns "required"; the Zod schema owns format
   and length. No field ever shows two messages for one problem.
 - **`maxlength` attributes** stop typing past the limit; Zod still checks pasted or scripted values.

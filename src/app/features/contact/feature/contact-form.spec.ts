@@ -175,10 +175,24 @@ describe('ContactForm: when errors appear', () => {
     expect(form.errorText('postalCode')).toBeUndefined();
   });
 
-  it('shows the error after the user leaves the field, linked to the control', async () => {
+  // Changing the field just left, while focus was already on the next one, made NVDA sometimes
+  // read the previous field's hint again. So leaving a field changes nothing.
+  it('does not change a field when the user leaves it, even if it is invalid', async () => {
     const form = await render();
     await form.type('postalCode', '0010');
     await form.blur('postalCode');
+    await form.blur('email'); // tabbing on through an empty required field
+
+    expect(form.errorText('postalCode')).toBeUndefined();
+    expect(form.errorText('email')).toBeUndefined();
+    expect(form.el.querySelector('[aria-invalid]')).toBeNull();
+    expect(form.control('postalCode').getAttribute('aria-describedby')).toBe('postalCode-hint');
+  });
+
+  it('shows the error after Send, linked to the control', async () => {
+    const form = await render();
+    await form.type('postalCode', '0010');
+    await form.submit();
 
     const input = form.control('postalCode');
     expect(form.errorText('postalCode')).toBe(fieldTexts.postalCode.pattern);
@@ -189,7 +203,7 @@ describe('ContactForm: when errors appear', () => {
   it('removes the error once the value is fixed', async () => {
     const form = await render();
     await form.type('postalCode', '0010');
-    await form.blur('postalCode');
+    await form.submit();
     await form.type('postalCode', '00100');
 
     expect(form.errorText('postalCode')).toBeUndefined();
@@ -203,10 +217,10 @@ describe('ContactForm: when errors appear', () => {
     ['city', 'Helsinki 2', fieldTexts.city.pattern],
     ['email', 'a@b', fieldTexts.email.pattern],
     ['message', '<script>', fieldTexts.message.forbidden],
-  ])('shows one message for %s = %j: "%s"', async (id, value, message) => {
+  ])('shows one message for %s = %j after Send: "%s"', async (id, value, message) => {
     const form = await render();
     await form.type(id, value);
-    await form.blur(id);
+    await form.submit();
     expect(form.errorText(id)).toBe(message);
     expect(form.el.querySelectorAll(`#${id}-error`)).toHaveLength(1);
   });
@@ -214,7 +228,7 @@ describe('ContactForm: when errors appear', () => {
   it('accepts names with spaces around them (they are trimmed before checking)', async () => {
     const form = await render();
     await form.type('firstName', '  Matti ');
-    await form.blur('firstName');
+    await form.submit();
     expect(form.errorText('firstName')).toBeUndefined();
   });
 });

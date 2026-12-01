@@ -63,10 +63,15 @@ test('an invalid submit focuses the first invalid field, and the error state pas
   await expectNoAxeViolations(page);
 });
 
-test('format errors appear after leaving the field and say how to fix it', async ({ page }) => {
+test('format errors appear after Send, not on leaving the field, and say how to fix it', async ({
+  page,
+}) => {
   const postalCode = field(page, 'Postal code');
   await postalCode.fill('0010');
   await postalCode.blur();
+  await expect(postalCode).not.toHaveAttribute('aria-invalid');
+
+  await page.getByRole('button', { name: 'Send' }).click();
   await expect(postalCode).toHaveAccessibleDescription(/Postal code must be 5 digits/);
 
   await postalCode.fill('00100');

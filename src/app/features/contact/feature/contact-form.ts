@@ -85,6 +85,14 @@ export class ContactForm {
   protected readonly sent = signal(false);
 
   /**
+   * Errors are shown only after Send has been pressed, not when a field loses focus. Showing them
+   * on blur changed the field just left while focus was already on the next one, and NVDA then
+   * sometimes read the previous field's hint again (the GOV.UK Design System validates on submit
+   * for the same reason). Reset after a successful send.
+   */
+  private readonly submitAttempted = signal(false);
+
+  /**
    * One owner per check: required() owns "required" (and sets the required attribute); the Zod
    * schema owns format and length. An invalid submit focuses the first invalid field, so keyboard
    * and screen-reader users land on the first thing to fix. FormRoot runs `action` only when the
@@ -109,6 +117,7 @@ export class ContactForm {
       submission: {
         action: () => this.send(),
         onInvalid: () => {
+          this.submitAttempted.set(true);
           this.focusFirstInvalid();
         },
       },
@@ -135,10 +144,9 @@ export class ContactForm {
     inject(Title).setTitle(CONTACT_TEXTS.title);
   }
 
-  /** The error to show, once the user has left the field or tried to submit. */
+  /** The error to show, once the user has tried to submit; one at a time. */
   protected errorFor(field: ContactField): string | undefined {
-    const state = this.contactForm[field]();
-    return state.touched() ? state.errors()[0]?.message : undefined;
+    return this.submitAttempted() ? this.contactForm[field]().errors()[0]?.message : undefined;
   }
 
   protected ariaInvalid(field: ContactField): 'true' | null {
@@ -161,6 +169,7 @@ export class ContactForm {
   private async send(): Promise<ValidationError.WithOptionalFieldTree[] | undefined> {
     this.alertMessage.set(undefined);
     this.sent.set(false);
+    this.submitAttempted.set(true); // server field errors must show too
 
     const request = toContactRequest(this.model());
     if (!request) {
@@ -178,6 +187,7 @@ export class ContactForm {
     }
 
     this.contactForm().reset({ ...EMPTY });
+    this.submitAttempted.set(false);
     this.sent.set(true);
     // The field the user was on has just been emptied: move them to the confirmation.
     this.afterRender(() => this.successPanel()?.nativeElement.focus());
