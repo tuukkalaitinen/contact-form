@@ -22,7 +22,7 @@ export const CONTACT_FIELDS = [
 
 export type ContactField = (typeof CONTACT_FIELDS)[number];
 
-const t = CONTACT_TEXTS.fields;
+const fieldTexts = CONTACT_TEXTS.fields;
 
 /** Passes an empty value, so "required" stays the job of Signal Forms' required(). */
 const isEmptyOrMatching = (pattern: RegExp) => (value: string) =>
@@ -35,30 +35,30 @@ const isEmptyOrMatching = (pattern: RegExp) => (value: string) =>
 const canonicalSingleLineText = z.string().overwrite(canonicalizeSingleLine);
 
 const firstName = canonicalSingleLineText
-  .max(FIELD_LIMITS.firstName, { error: t.firstName.tooLong })
-  .refine(isEmptyOrMatching(NAME_PATTERN), { error: t.firstName.pattern });
+  .max(FIELD_LIMITS.firstName, { error: fieldTexts.firstName.tooLong })
+  .refine(isEmptyOrMatching(NAME_PATTERN), { error: fieldTexts.firstName.pattern });
 
 const lastName = canonicalSingleLineText
-  .max(FIELD_LIMITS.lastName, { error: t.lastName.tooLong })
-  .refine(isEmptyOrMatching(NAME_PATTERN), { error: t.lastName.pattern });
+  .max(FIELD_LIMITS.lastName, { error: fieldTexts.lastName.tooLong })
+  .refine(isEmptyOrMatching(NAME_PATTERN), { error: fieldTexts.lastName.pattern });
 
 const city = canonicalSingleLineText
-  .max(FIELD_LIMITS.city, { error: t.city.tooLong })
-  .refine(isEmptyOrMatching(CITY_PATTERN), { error: t.city.pattern });
+  .max(FIELD_LIMITS.city, { error: fieldTexts.city.tooLong })
+  .refine(isEmptyOrMatching(CITY_PATTERN), { error: fieldTexts.city.pattern });
 
 const postalCode = canonicalSingleLineText.refine(isEmptyOrMatching(POSTAL_CODE_PATTERN), {
-  error: t.postalCode.pattern,
+  error: fieldTexts.postalCode.pattern,
 });
 
 const email = canonicalSingleLineText
-  .max(FIELD_LIMITS.email, { error: t.email.tooLong })
-  .refine(isEmptyOrMatching(EMAIL_PATTERN), { error: t.email.pattern });
+  .max(FIELD_LIMITS.email, { error: fieldTexts.email.tooLong })
+  .refine(isEmptyOrMatching(EMAIL_PATTERN), { error: fieldTexts.email.pattern });
 
 const message = z
   .string()
   .overwrite(canonicalizeMultiLine)
-  .max(FIELD_LIMITS.message, { error: t.message.tooLong })
-  .refine((value) => !FORBIDDEN_IN_MESSAGE.test(value), { error: t.message.forbidden });
+  .max(FIELD_LIMITS.message, { error: fieldTexts.message.tooLong })
+  .refine((value) => !FORBIDDEN_IN_MESSAGE.test(value), { error: fieldTexts.message.forbidden });
 
 /**
  * Attached to the form with validateStandardSchema: format and length only. Empty values pass,
@@ -78,11 +78,11 @@ export const contactFormSchema = z.object({
  * body can only ever contain these six fields.
  */
 export const contactRequestSchema = z.object({
-  firstName: firstName.min(1, { error: t.firstName.required }),
-  lastName: lastName.min(1, { error: t.lastName.required }),
-  city: city.min(1, { error: t.city.required }),
-  postalCode: postalCode.min(1, { error: t.postalCode.required }),
-  email: email.min(1, { error: t.email.required }),
+  firstName: firstName.min(1, { error: fieldTexts.firstName.required }),
+  lastName: lastName.min(1, { error: fieldTexts.lastName.required }),
+  city: city.min(1, { error: fieldTexts.city.required }),
+  postalCode: postalCode.min(1, { error: fieldTexts.postalCode.required }),
+  email: email.min(1, { error: fieldTexts.email.required }),
   message,
 });
 

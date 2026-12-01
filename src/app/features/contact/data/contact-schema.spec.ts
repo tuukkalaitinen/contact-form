@@ -1,7 +1,7 @@
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
 import { CONTACT_FIELDS, contactFormSchema, contactRequestSchema } from './contact-schema';
 
-const t = CONTACT_TEXTS.fields;
+const fieldTexts = CONTACT_TEXTS.fields;
 
 const valid = {
   firstName: 'Matti',
@@ -49,22 +49,22 @@ describe('contactFormSchema (attached to the form)', () => {
   });
 
   it.each([
-    ['firstName', 'Matti1', t.firstName.pattern],
-    ['lastName', '<b>Smith</b>', t.lastName.pattern],
-    ['city', 'Helsinki 1', t.city.pattern],
-    ['postalCode', '0010', t.postalCode.pattern],
-    ['email', 'a@b', t.email.pattern],
-    ['message', 'Hi <script>', t.message.forbidden],
+    ['firstName', 'Matti1', fieldTexts.firstName.pattern],
+    ['lastName', '<b>Smith</b>', fieldTexts.lastName.pattern],
+    ['city', 'Helsinki 1', fieldTexts.city.pattern],
+    ['postalCode', '0010', fieldTexts.postalCode.pattern],
+    ['email', 'a@b', fieldTexts.email.pattern],
+    ['message', 'Hi <script>', fieldTexts.message.forbidden],
   ])('rejects %s = %j with its own message', (field, value, message) => {
     expect(errorsFor(contactFormSchema, { ...valid, [field]: value }, field)).toEqual([message]);
   });
 
   it.each([
-    ['firstName', t.firstName.tooLong],
-    ['lastName', t.lastName.tooLong],
-    ['city', t.city.tooLong],
-    ['email', t.email.tooLong],
-    ['message', t.message.tooLong],
+    ['firstName', fieldTexts.firstName.tooLong],
+    ['lastName', fieldTexts.lastName.tooLong],
+    ['city', fieldTexts.city.tooLong],
+    ['email', fieldTexts.email.tooLong],
+    ['message', fieldTexts.message.tooLong],
   ] as const)('rejects %s one character over its limit', (field, message) => {
     const limit = FIELD_LIMITS[field];
     const atLimit = field === 'email' ? `${'a'.repeat(limit - 12)}@example.com` : 'a'.repeat(limit);
@@ -84,18 +84,18 @@ describe('contactFormSchema (attached to the form)', () => {
 
 describe('contactRequestSchema (what is sent)', () => {
   it.each([
-    ['firstName', t.firstName.required],
-    ['lastName', t.lastName.required],
-    ['city', t.city.required],
-    ['postalCode', t.postalCode.required],
-    ['email', t.email.required],
+    ['firstName', fieldTexts.firstName.required],
+    ['lastName', fieldTexts.lastName.required],
+    ['city', fieldTexts.city.required],
+    ['postalCode', fieldTexts.postalCode.required],
+    ['email', fieldTexts.email.required],
   ])('requires %s', (field, message) => {
     expect(errorsFor(contactRequestSchema, { ...valid, [field]: '' }, field)).toEqual([message]);
   });
 
   it('treats a whitespace-only value as empty', () => {
     expect(errorsFor(contactRequestSchema, { ...valid, city: '   ' }, 'city')).toEqual([
-      t.city.required,
+      fieldTexts.city.required,
     ]);
   });
 

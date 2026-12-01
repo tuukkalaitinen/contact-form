@@ -8,7 +8,7 @@ import { provideContactForm } from './provide-contact-form';
 
 const API_URL = 'https://api.test/contact';
 
-const t = CONTACT_TEXTS.fields;
+const fieldTexts = CONTACT_TEXTS.fields;
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
@@ -108,11 +108,11 @@ describe('ContactForm: page structure', () => {
 
 describe('ContactForm: fields (R1, R2, R3)', () => {
   it.each([
-    ['firstName', t.firstName.label, 'given-name', 'text'],
-    ['lastName', t.lastName.label, 'family-name', 'text'],
-    ['city', t.city.label, 'address-level2', 'text'],
-    ['postalCode', t.postalCode.label, 'postal-code', 'text'],
-    ['email', t.email.label, 'email', 'email'],
+    ['firstName', fieldTexts.firstName.label, 'given-name', 'text'],
+    ['lastName', fieldTexts.lastName.label, 'family-name', 'text'],
+    ['city', fieldTexts.city.label, 'address-level2', 'text'],
+    ['postalCode', fieldTexts.postalCode.label, 'postal-code', 'text'],
+    ['email', fieldTexts.email.label, 'email', 'email'],
   ])('%s has a label, autocomplete (1.3.5) and the right type', async (id, label, auto, type) => {
     const form = await render();
     const input = form.control(id) as HTMLInputElement;
@@ -124,7 +124,9 @@ describe('ContactForm: fields (R1, R2, R3)', () => {
   it('has a labelled textarea for the message', async () => {
     const form = await render();
     expect(form.control('message').tagName).toBe('TEXTAREA');
-    expect(form.el.querySelector('label[for="message"]')?.textContent).toContain(t.message.label);
+    expect(form.el.querySelector('label[for="message"]')?.textContent).toContain(
+      fieldTexts.message.label,
+    );
   });
 
   it.each(REQUIRED)('marks %s as required', async (id) => {
@@ -179,7 +181,7 @@ describe('ContactForm: when errors appear', () => {
     await form.blur('postalCode');
 
     const input = form.control('postalCode');
-    expect(form.errorText('postalCode')).toBe(t.postalCode.pattern);
+    expect(form.errorText('postalCode')).toBe(fieldTexts.postalCode.pattern);
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('postalCode-hint postalCode-error');
   });
@@ -195,12 +197,12 @@ describe('ContactForm: when errors appear', () => {
   });
 
   it.each([
-    ['firstName', '', t.firstName.required],
-    ['firstName', 'Matti1', t.firstName.pattern],
-    ['lastName', '', t.lastName.required],
-    ['city', 'Helsinki 2', t.city.pattern],
-    ['email', 'a@b', t.email.pattern],
-    ['message', '<script>', t.message.forbidden],
+    ['firstName', '', fieldTexts.firstName.required],
+    ['firstName', 'Matti1', fieldTexts.firstName.pattern],
+    ['lastName', '', fieldTexts.lastName.required],
+    ['city', 'Helsinki 2', fieldTexts.city.pattern],
+    ['email', 'a@b', fieldTexts.email.pattern],
+    ['message', '<script>', fieldTexts.message.forbidden],
   ])('shows one message for %s = %j: "%s"', async (id, value, message) => {
     const form = await render();
     await form.type(id, value);
@@ -237,8 +239,8 @@ describe('ContactForm: submitting', () => {
     await form.submit();
 
     expect(document.activeElement).toBe(form.control('postalCode'));
-    expect(form.errorText('postalCode')).toBe(t.postalCode.pattern);
-    expect(form.errorText('email')).toBe(t.email.pattern);
+    expect(form.errorText('postalCode')).toBe(fieldTexts.postalCode.pattern);
+    expect(form.errorText('email')).toBe(fieldTexts.email.pattern);
   });
 
   it('sends nothing while the form is invalid', async () => {

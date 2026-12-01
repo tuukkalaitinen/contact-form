@@ -35,7 +35,7 @@ import {
 import { LabeledField } from '../ui';
 import { CONTACT_TEXTS, FIELD_LIMITS } from '../util';
 
-const t = CONTACT_TEXTS.fields;
+const fieldTexts = CONTACT_TEXTS.fields;
 
 const EMPTY: ContactFormValue = {
   firstName: '',
@@ -80,11 +80,11 @@ export class ContactForm {
   protected readonly contactForm = form(
     this.model,
     (path) => {
-      required(path.firstName, { message: t.firstName.required });
-      required(path.lastName, { message: t.lastName.required });
-      required(path.city, { message: t.city.required });
-      required(path.postalCode, { message: t.postalCode.required });
-      required(path.email, { message: t.email.required });
+      required(path.firstName, { message: fieldTexts.firstName.required });
+      required(path.lastName, { message: fieldTexts.lastName.required });
+      required(path.city, { message: fieldTexts.city.required });
+      required(path.postalCode, { message: fieldTexts.postalCode.required });
+      required(path.email, { message: fieldTexts.email.required });
       validateStandardSchema(path, contactFormSchema);
       // The maxlength attribute only (no validator): stops typing past the limit, while Zod
       // stays the single owner of the "too long" message for pasted or scripted values.
