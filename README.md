@@ -32,6 +32,10 @@ First run of the browser tests: `npx playwright install chromium` (on a fresh Li
 | `npm run test:mutation` | Stryker mutation testing of the validation and error-mapping logic                                                             |
 | `npm run verify`        | All four of the above                                                                                                          |
 
+Reports are written inside the project folder (all git-ignored): unit-test coverage in
+`coverage/contact-form/index.html`, mutation testing in `reports/mutation/index.html`, Playwright in
+`playwright-report/` (`npx playwright show-report`) and Lighthouse in `.lighthouseci/`.
+
 Git hooks: lint-staged on commit, commitlint (Conventional Commits) on the message, `npm run e2e`
 before push. CI (`.github/workflows/ci.yml`) runs `check` in one job and the browser tests plus
 Lighthouse in another.
