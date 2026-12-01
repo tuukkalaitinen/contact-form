@@ -189,7 +189,10 @@ The script checks 17 pairs in all and fails the build on any miss.
    - [ ] NVDA + Chrome, keyboard only: each field is read as e.g. "First name, edit, required"
    - [ ] An invalid submit lands on the first invalid field and its error is read
    - [ ] A server error alert is announced once; the confirmation is read when it gets focus
-   - [ ] 200 % and 400 % browser zoom: nothing cut off, no horizontal scrolling
+   - [x] 200 % and 400 % browser zoom (1.12.): nothing cut off, no horizontal scrolling
+   - [x] NVDA + Chrome (1.12.), message counter: at normal typing speed the "near the limit"
+         announcement was cut off by NVDA's keystroke echo; fixed by announcing the remaining count
+         once typing pauses, and covered by new tests.
    - [x] One real phone, Android Chrome (30.11.): keyboards, autofill, pinch zoom, tap targets,
          portrait and landscape. With text scaling at 200 % the email hint and input were cut off at
          the card's edge; fixed (shrinkable grid columns, `overflow-wrap`) and covered by a new test.
