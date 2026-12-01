@@ -39,8 +39,9 @@ function toEntries(body: z.infer<typeof errorResponseSchema>): [string, string |
   return Object.entries(body.errors);
 }
 
-const isContactField = (key: string): key is ContactField =>
-  (CONTACT_FIELDS as readonly string[]).includes(key);
+function isContactField(key: string): key is ContactField {
+  return (CONTACT_FIELDS as readonly string[]).includes(key);
+}
 
 /** Field errors from an error response body, or undefined if there are none we can show. */
 export function parseFieldErrors(body: unknown): FieldErrors | undefined {

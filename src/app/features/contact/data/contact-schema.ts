@@ -25,8 +25,9 @@ export type ContactField = (typeof CONTACT_FIELDS)[number];
 const fieldTexts = CONTACT_TEXTS.fields;
 
 /** Passes an empty value, so "required" stays the job of Signal Forms' required(). */
-const isEmptyOrMatching = (pattern: RegExp) => (value: string) =>
-  value === '' || pattern.test(value);
+function isEmptyOrMatching(pattern: RegExp): (value: string) => boolean {
+  return (value) => value === '' || pattern.test(value);
+}
 
 /**
  * Canonicalise first: every check after overwrite() sees the cleaned-up value. A constant is safe

@@ -218,6 +218,15 @@ export default defineConfig([
 
   prettier,
 
+  // ------------------------------------------------- Function style (app code)
+  // Named functions are declarations; functions used as values (callbacks) stay arrows. Specs
+  // keep small local arrow helpers such as `const settle = () => fixture.whenStable()`.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/**/*.spec.ts'],
+    rules: { 'func-style': ['error', 'declaration'] },
+  },
+
   // ------------------------------------------------- Braces (after Prettier, which turns curly off)
   // Every if/else/for/while body gets braces, even one line: adding a second line later can't
   // silently fall outside the condition. The 'all' option is safe alongside Prettier.
