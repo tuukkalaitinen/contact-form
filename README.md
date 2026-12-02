@@ -118,9 +118,6 @@ rejected:
 - **The server's error body is untrusted input**: parsed with Zod, unknown fields ignored, messages
   cut to 200 characters, shown as text (Angular escapes it).
 
-**Trade-off worth discussing:** banning `<` and `>` in the message also rejects a harmless "<3". The
-alternative is to allow them and rely on output encoding wherever the message is shown.
-
 **What the server must still do:** validate with the same rules (client checks are UX, not security),
 rate-limit, and filter spam. A honeypot field was left out: it's a spam measure that costs
 accessibility, and spam wasn't in the brief.
