@@ -31,6 +31,7 @@ First run of the browser tests: `npx playwright install chromium` (on a fresh Li
 | `npm run a11y:lh`       | Production build + Lighthouse CI, accessibility category must score 100                                                        |
 | `npm run test:mutation` | Stryker mutation testing of the validation and error-mapping logic                                                             |
 | `npm run verify`        | All four of the above                                                                                                          |
+| `npm run build`         | Production build into `dist/contact-form/browser` (also the last step of `check`)                                              |
 | `npm run screenshots`   | Regenerates the screenshots above from a fresh dev server (fake data; nothing is sent)                                         |
 
 Reports are written inside the project folder (all git-ignored): unit-test coverage in
