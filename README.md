@@ -129,14 +129,16 @@ accessibility, and spam wasn't in the brief.
 
 | Outcome                                                                              | What the user gets                                                                                                                              |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Invalid on the client                                                                | No request. Errors on every invalid field; focus moves to the first one                                                                         |
-| 400/422 with readable field errors                                                   | Errors on those fields; focus moves to the first one. Editing a field clears its error                                                          |
+| Invalid on the client                                                                | No request. An error summary listing every problem, as links to the fields, takes focus; each field shows its error too                         |
+| 400/422 with readable field errors                                                   | Errors in the error summary, which takes focus, and on those fields. Editing a field clears its error; the summary stays until the next Send    |
 | 400/422 without field errors, 429, 5xx, network failure, 10 s timeout, anything else | A specific message in the `role="alert"` region; focus stays on Send; input kept                                                                |
 | 2xx (any body)                                                                       | "Thank you!" panel, which receives focus; the form empties                                                                                      |
 | A second click while sending                                                         | Ignored (Signal Forms never runs `submit()` twice at once). The button shows "Sending…" with `aria-disabled`, not `disabled`, so it keeps focus |
 
 Why focus stays on Send after a non-field failure: the alert is announced once and retrying is one key
-away. Moving focus into an alert often makes screen readers read it twice.
+away. Moving focus into an alert often makes screen readers read it twice; NVDA did exactly that with
+the error summary while it still had `role="alert"` inside it. Each box now uses one way of being
+announced: the summary gets focus, the alert box has the role.
 
 ## Accessibility: WCAG 2.2 AA
 
