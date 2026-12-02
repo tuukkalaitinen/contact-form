@@ -24,7 +24,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles/tokens.css", "src/styles/base.css"]
+            "styles": [
+              "@fontsource-variable/atkinson-hyperlegible-next/wght.css",
+              "src/styles/tokens.css",
+              "src/styles/base.css"
+            ]
           },
           "configurations": {
             "production": {

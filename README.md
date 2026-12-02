@@ -185,6 +185,13 @@ Beyond AA: `prefers-reduced-motion`, `forced-colors` (Windows High Contrast) and
 
 The script checks 17 pairs in all and fails the build on any miss.
 
+**Typeface.** [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), designed by
+the Braille Institute for low-vision readers: look-alike characters are made different (0 and O,
+1, I and l), which matters most where people type codes and email addresses. It is self-hosted from
+npm (`@fontsource-variable`, SIL Open Font License), so no font requests go to a third party, and
+the system font shows until it has loaded. Its lowercase letters are short, so text sizes are about
+6 % larger than with a system font.
+
 ### How it's tested
 
 1. **ESLint** (as you type): angular-eslint's template accessibility rules.
