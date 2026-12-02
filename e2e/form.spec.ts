@@ -47,11 +47,17 @@ test('can be filled in and submitted with the keyboard only', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Thank you!' })).toBeVisible();
 });
 
-test('an invalid submit focuses the first invalid field, and the error state passes axe', async ({
+test('an invalid submit focuses the error summary, its links lead to the fields, and it passes axe', async ({
   page,
 }) => {
   await page.getByRole('button', { name: 'Send' }).click();
 
+  const summary = page.locator('.error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('heading', { name: 'There is a problem' })).toBeVisible();
+  await expect(summary.getByRole('link')).toHaveCount(5);
+
+  await summary.getByRole('link', { name: 'Enter your first name' }).click();
   const firstName = field(page, 'First name');
   await expect(firstName).toBeFocused();
   await expect(firstName).toHaveAttribute('aria-invalid', 'true');
@@ -88,8 +94,11 @@ test('every interactive element is at least 24 × 24 px', async ({ page }) => {
   }
 });
 
-// 2.4.11 Focus not obscured: the focused field is fully inside the viewport.
-test('the field focused after an invalid submit is not hidden', async ({ page }) => {
+// 2.4.11 Focus not obscured: the focused summary, and then the field its link leads to, are fully
+// inside the viewport.
+test('the summary and the field focused after an invalid submit are not hidden', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await field(page, 'First name').fill('Matti');
   await field(page, 'Last name').fill('Meikäläinen');
@@ -97,6 +106,11 @@ test('the field focused after an invalid submit is not hidden', async ({ page })
   await field(page, 'Postal code').fill('00100');
   await page.getByRole('button', { name: 'Send' }).click();
 
+  const summary = page.locator('.error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toBeInViewport({ ratio: 1 });
+
+  await summary.getByRole('link').click();
   const email = field(page, 'Email address');
   await expect(email).toBeFocused();
   await expect(email).toBeInViewport({ ratio: 1 });

@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
+  ElementRef,
   inject,
   Injector,
   signal,
@@ -52,6 +52,12 @@ const HINTED: readonly ContactField[] = ['postalCode', 'email'];
 
 const NEAR_LIMIT = 100;
 
+/** One line of the error summary: which field, and the same message that is shown next to it. */
+interface ErrorSummaryItem {
+  readonly field: ContactField;
+  readonly message: string;
+}
+
 /** How long typing must pause before the remaining characters are announced. */
 export const ANNOUNCE_AFTER_PAUSE_MS = 1000;
 
@@ -79,6 +85,8 @@ export class ContactForm {
   private readonly injector = inject(Injector);
   private readonly model = signal<ContactFormValue>({ ...EMPTY });
   private readonly successPanel = viewChild<ElementRef<HTMLElement>>('successPanel');
+  private readonly errorSummaryBox = viewChild<ElementRef<HTMLElement>>('errorSummaryBox');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Text for the alert region: submit failures that don't belong to one field. */
   protected readonly alertMessage = signal<string | undefined>(undefined);
@@ -93,9 +101,16 @@ export class ContactForm {
   private readonly submitAttempted = signal(false);
 
   /**
+   * GOV.UK-style error summary: after an invalid Send, and for server field errors, every problem
+   * is listed at the top with the same words as next to its field, and focus moves to the list.
+   * It stays as it is until the next Send, so it doesn't shift while the user fixes things.
+   */
+  protected readonly errorSummary = signal<readonly ErrorSummaryItem[]>([]);
+
+  /**
    * One owner per check: required() owns "required" (and sets the required attribute); the Zod
-   * schema owns format and length. An invalid submit focuses the first invalid field, so keyboard
-   * and screen-reader users land on the first thing to fix. FormRoot runs `action` only when the
+   * schema owns format and length. An invalid submit shows the error summary and focuses it, so
+   * keyboard and screen-reader users hear every problem first, then choose where to go. FormRoot runs `action` only when the
    * form is valid, and never twice at once, so double clicks can't send twice.
    */
   protected readonly contactForm = form(
@@ -118,7 +133,7 @@ export class ContactForm {
         action: () => this.send(),
         onInvalid: () => {
           this.submitAttempted.set(true);
-          this.focusFirstInvalid();
+          this.showErrorSummary(this.currentErrors());
         },
       },
     },
@@ -170,6 +185,7 @@ export class ContactForm {
     this.alertMessage.set(undefined);
     this.sent.set(false);
     this.submitAttempted.set(true); // server field errors must show too
+    this.errorSummary.set([]); // the form is valid now; a server rejection fills it again
 
     const request = toContactRequest(this.model());
     if (!request) {
@@ -200,21 +216,38 @@ export class ContactForm {
       this.alertMessage.set(failureMessage(failure));
       return undefined;
     }
-    // Shown on the fields like client-side errors, after which focus moves to the first one.
-    this.afterRender(() => {
-      this.focusFirstInvalid();
-    });
-    return CONTACT_FIELDS.flatMap((field) => {
+    // Listed in the summary and shown on the fields, like client-side errors.
+    const items = CONTACT_FIELDS.flatMap((field) => {
       const message = failure.fieldErrors[field];
-      return message ? [{ kind: 'server', message, fieldTree: this.contactForm[field] }] : [];
+      return message ? [{ field, message }] : [];
+    });
+    this.showErrorSummary(items);
+    return items.map(({ field, message }) => ({
+      kind: 'server',
+      message,
+      fieldTree: this.contactForm[field],
+    }));
+  }
+
+  /** A summary link moves focus into its field, with the label scrolled into view (as GOV.UK). */
+  protected focusField(event: Event, field: ContactField): void {
+    event.preventDefault();
+    this.host.nativeElement.querySelector(`label[for="${field}"]`)?.scrollIntoView();
+    this.contactForm[field]().focusBoundControl({ preventScroll: true });
+  }
+
+  /** The visible errors, in page order: what the summary lists after an invalid Send. */
+  private currentErrors(): ErrorSummaryItem[] {
+    return CONTACT_FIELDS.flatMap((field) => {
+      const message = this.errorFor(field);
+      return message ? [{ field, message }] : [];
     });
   }
 
-  private focusFirstInvalid(): void {
-    const first = CONTACT_FIELDS.find((field) => this.contactForm[field]().invalid());
-    if (first) {
-      this.contactForm[first]().focusBoundControl();
-    }
+  private showErrorSummary(items: readonly ErrorSummaryItem[]): void {
+    this.errorSummary.set(items);
+    // The summary is created by the next render; only then can it take focus.
+    this.afterRender(() => this.errorSummaryBox()?.nativeElement.focus());
   }
 
   private afterRender(callback: () => void): void {

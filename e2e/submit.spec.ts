@@ -58,7 +58,7 @@ test('success: posts clean JSON, accepts the 200 text/plain reply, focuses the c
   await expectNoAxeViolations(page);
 });
 
-test('server field errors appear on the field, which gets focus', async ({ page }) => {
+test('server field errors appear in the focused summary and on the field', async ({ page }) => {
   await page.route(API, (route) =>
     route.fulfill({
       status: 422,
@@ -70,8 +70,11 @@ test('server field errors appear on the field, which gets focus', async ({ page 
   await fillValid(page);
   await send(page);
 
+  const summary = page.locator('.error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link', { name: 'This address is not accepted' })).toBeVisible();
+
   const email = page.getByRole('textbox', { name: 'Email address' });
-  await expect(email).toBeFocused();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
   await expect(email).toHaveAccessibleDescription(/This address is not accepted/);
   await expectNoAxeViolations(page);

@@ -39,6 +39,10 @@
 .card-body {
   container: contact-form / inline-size;
   display: grid;
+
+  /* As in .form: the column may shrink, so the error summary's frame and an unbreakable word at
+     200 % text can't widen it past the card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5) var(--space-6) var(--space-6);
 }
@@ -64,6 +68,34 @@
   background: var(--color-error-surface);
   color: var(--color-error);
   font-weight: var(--font-weight-bold);
+}
+
+/* The error summary reuses the alert's colours: error text on the error surface is 6.42:1. */
+.error-summary {
+  padding: var(--space-3) var(--space-4);
+  border: var(--space-1) solid var(--color-error);
+  border-radius: var(--radius-control);
+  background: var(--color-error-surface);
+}
+
+.error-summary-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+.error-summary-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.error-summary-list a {
+  color: var(--color-error);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .success {

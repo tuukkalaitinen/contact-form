@@ -46,12 +46,12 @@ Lighthouse in another.
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Inputs for first name, last name, city, postal code, email, textarea | `ContactForm` with Signal Forms. The textarea is labelled "Message" (see [Assumptions](#assumptions))                | unit + e2e                                                        |
 | Only the textarea optional                                           | `required()` on five fields sets the `required` attribute; the textarea's label says "Optional"                      | unit (each field), e2e by accessible name                         |
-| All inputs accessible                                                | Real labels, `autocomplete`, `aria-invalid`, `aria-describedby` (hint, then error), focus on the first invalid field | ESLint template a11y rules, axe in 5 states, Lighthouse 100       |
+| All inputs accessible                                                | Real labels, `autocomplete`, `aria-invalid`, `aria-describedby` (hint, then error), an error summary that gets focus | ESLint template a11y rules, axe in 5 states, Lighthouse 100       |
 | Validation so no unrequired data is added                            | Allowlist patterns, length limits, canonicalisation, unknown keys stripped ([Validation](#validation-and-security))  | 155 pure unit tests, mutation score 100 %                         |
 | Styles: nice and accessible                                          | Clean card layout; design tokens with measured contrast                                                              | `npm run lint:contrast` (17 pairs), axe colour-contrast           |
 | Send the form data to the endpoint                                   | `HttpClient` POST of JSON; URL passed in with `provideContactForm({ apiUrl })`                                       | unit (`HttpTestingController`), e2e (`page.route`), one real send |
 | Error handling for the submit                                        | Server field errors, 400/422, 429, 5xx, network, timeout, unexpected ([Submitting](#submitting-and-error-handling))  | unit per status, e2e per kind                                     |
-| Tests for the key requirements                                       | 226 unit tests, 16 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
+| Tests for the key requirements                                       | 229 unit tests, 16 Playwright tests, Lighthouse CI, Stryker                                                          | `npm run verify`                                                  |
 
 ## Assumptions
 
@@ -107,6 +107,10 @@ rejected:
 - **Errors appear when Send is pressed**, not when a field loses focus, and then update as the user
   fixes them. Changing the field just left, while focus was already on the next one, made NVDA
   sometimes read the previous field's hint again (found in manual testing).
+- **An error summary** (the GOV.UK Design System pattern) lists every problem at the top after an
+  invalid Send or a server rejection, in the same words as next to each field, and takes focus.
+  Each item links to its field. It stays unchanged until the next Send, so it doesn't shift while
+  the user types.
 - **One owner per check**: `required()` from Signal Forms owns "required"; the Zod schema owns format
   and length. No field ever shows two messages for one problem.
 - **`maxlength` attributes** stop typing past the limit; Zod still checks pasted or scripted values.
@@ -158,7 +162,7 @@ is cited, so 2.2 AA is the target to build for now.
 | 2.4.11 Focus not obscured (new in 2.2)                 | No sticky header; `scroll-padding` reserved in case one is added                                               | e2e at 320 × 480                           |
 | 2.5.8 Target size (new in 2.2)                         | Controls and button about 48 px tall                                                                           | e2e measures every target                  |
 | 3.1.1 Language of page                                 | `<html lang="en">`                                                                                             | Lighthouse                                 |
-| 3.3.1 Error identification                             | Text error per field; focus moves to the first invalid field                                                   | unit, e2e                                  |
+| 3.3.1 Error identification                             | Text error per field, and an error summary that takes focus and links to each field                            | unit, e2e                                  |
 | 3.3.2 Labels or instructions                           | Visible labels, format hints, "All fields are required unless marked optional"                                 | unit                                       |
 | 3.3.3 Error suggestion                                 | Every message says how to fix it                                                                               | unit asserts the exact texts               |
 | 4.1.3 Status messages                                  | Persistent `role="alert"`; counter speaks in the last 100 characters, when typing pauses                       | unit                                       |
@@ -193,7 +197,7 @@ The script checks 17 pairs in all and fails the build on any miss.
 
    - [x] NVDA + Chrome (1.12.), keyboard only: each field is read as e.g. "First name, edit,
          required"
-   - [x] An invalid submit lands on the first invalid field and its error is read
+   - [x] An invalid submit focuses the error summary, which is read once (2.12.); its links move to the fields
    - [x] A server error alert is announced once; the confirmation is read when it gets focus
          (against a local mock of the endpoint, so no test traffic reached the real one)
    - [x] 200 % and 400 % browser zoom (1.12.): nothing cut off, no horizontal scrolling

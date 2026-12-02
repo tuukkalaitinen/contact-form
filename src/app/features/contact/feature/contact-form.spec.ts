@@ -67,6 +67,14 @@ async function render(): Promise<Rendered> {
 
 const REQUIRED = ['firstName', 'lastName', 'city', 'postalCode', 'email'] as const;
 
+/** The error summary's links as [href, text] pairs, in the order they are listed. */
+function summaryLinks(form: Rendered): [string | null, string][] {
+  return [...form.el.querySelectorAll('.error-summary a')].map((a) => [
+    a.getAttribute('href'),
+    a.textContent.trim(),
+  ]);
+}
+
 async function fillValid(form: Rendered): Promise<void> {
   await form.type('firstName', 'Matti');
   await form.type('lastName', 'Meikäläinen');
@@ -234,7 +242,7 @@ describe('ContactForm: when errors appear', () => {
 });
 
 describe('ContactForm: submitting', () => {
-  it('shows every required error and focuses the first invalid field', async () => {
+  it('shows every required error, lists them in the error summary and focuses it', async () => {
     const form = await render();
     await form.submit();
 
@@ -242,19 +250,51 @@ describe('ContactForm: submitting', () => {
       expect(form.control(id).getAttribute('aria-invalid')).toBe('true');
     }
     expect(form.errorText('message')).toBeUndefined();
-    expect(document.activeElement).toBe(form.control('firstName'));
+
+    const summary = form.el.querySelector('.error-summary');
+    expect(summary?.querySelector('h2')?.textContent.trim()).toBe(CONTACT_TEXTS.errorSummaryTitle);
+    // GOV.UK: the same words as next to each field, each a link to its field.
+    expect(summaryLinks(form)).toEqual(REQUIRED.map((id) => [`#${id}`, form.errorText(id)]));
+    expect(document.activeElement).toBe(summary);
+    // Focus is what makes it read; an alert role as well made NVDA read it twice.
+    expect(summary?.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('focuses the first invalid field in form order, not the first field', async () => {
+  it('lists only the fields with errors, in page order', async () => {
     const form = await render();
     await fillValid(form);
-    await form.type('postalCode', '123');
     await form.type('email', 'not-an-email');
+    await form.type('postalCode', '123');
     await form.submit();
 
-    expect(document.activeElement).toBe(form.control('postalCode'));
-    expect(form.errorText('postalCode')).toBe(fieldTexts.postalCode.pattern);
-    expect(form.errorText('email')).toBe(fieldTexts.email.pattern);
+    expect(summaryLinks(form)).toEqual([
+      ['#postalCode', fieldTexts.postalCode.pattern],
+      ['#email', fieldTexts.email.pattern],
+    ]);
+  });
+
+  it('moves focus to the field when its summary link is activated', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView; // not implemented by jsdom
+    const form = await render();
+    await form.submit();
+
+    form.el.querySelector<HTMLAnchorElement>('.error-summary a[href="#city"]')?.click();
+
+    expect(document.activeElement).toBe(form.control('city'));
+    expect(scrollIntoView).toHaveBeenCalledOnce(); // the label, as GOV.UK does
+  });
+
+  it('keeps the summary as it was while the user fixes fields, until the next Send', async () => {
+    const form = await render();
+    await form.submit();
+    await form.type('firstName', 'Matti');
+
+    expect(form.errorText('firstName')).toBeUndefined(); // the field updates live
+    expect(summaryLinks(form)).toHaveLength(REQUIRED.length); // the summary does not
+
+    await form.submit();
+    expect(summaryLinks(form)).toHaveLength(REQUIRED.length - 1);
   });
 
   it('sends nothing while the form is invalid', async () => {
@@ -366,7 +406,7 @@ describe('ContactForm: sending (R6, R7)', () => {
     await afterResponse(form);
   }
 
-  const alertText = (form: Rendered) => form.el.querySelector('[role="alert"]')?.textContent.trim();
+  const alertText = (form: Rendered) => form.el.querySelector('.alert-region')?.textContent.trim();
 
   it('POSTs the canonicalised values with exactly the six fields', async () => {
     const form = await render();
@@ -421,15 +461,25 @@ describe('ContactForm: sending (R6, R7)', () => {
     expect(alertText(form)).toBe('');
   });
 
-  it('shows server field errors on the fields and focuses the first one', async () => {
+  it('shows server field errors on the fields and in the summary, and focuses the summary', async () => {
     const form = await render();
     const req = await submitValid(form);
     await answer(form, req, '{"errors":{"email":"This address is not accepted"}}', 422);
 
     expect(form.errorText('email')).toBe('This address is not accepted');
     expect(form.control('email').getAttribute('aria-invalid')).toBe('true');
-    expect(document.activeElement).toBe(form.control('email'));
+    expect(summaryLinks(form)).toEqual([['#email', 'This address is not accepted']]);
+    expect(document.activeElement).toBe(form.el.querySelector('.error-summary'));
     expect(alertText(form)).toBe('');
+  });
+
+  it('removes the summary when a valid form is sent', async () => {
+    const form = await render();
+    await form.submit();
+    expect(summaryLinks(form)).toHaveLength(REQUIRED.length);
+
+    await submitValid(form);
+    expect(form.el.querySelector('.error-summary')).toBeNull();
   });
 
   it('clears a server field error once the user edits the field, so they can send again', async () => {

@@ -24,6 +24,8 @@ export const CONTACT_TEXTS = {
   counterRemaining: (remaining: number) =>
     remaining === 1 ? '1 character left' : `${remaining} characters left`,
   counterAtLimit: 'No characters left',
+  /** Heading of the error summary shown after an invalid Send (GOV.UK's wording). */
+  errorSummaryTitle: 'There is a problem',
 
   fields: {
     firstName: {

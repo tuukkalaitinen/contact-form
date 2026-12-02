@@ -18,6 +18,26 @@
       }
     </div>
 
+    <!--
+      Focus alone makes screen readers read the summary. No role="alert" (GOV.UK has one on an
+      inner element): with both, NVDA read it twice. role="list" keeps the list announced in
+      Safari, which drops list semantics when the bullets are removed.
+    -->
+    @if (errorSummary().length > 0) {
+      <div #errorSummaryBox class="error-summary" tabindex="-1">
+        <h2 class="error-summary-title">{{ texts.errorSummaryTitle }}</h2>
+        <ul class="error-summary-list" role="list">
+          @for (item of errorSummary(); track item.field) {
+            <li>
+              <a [href]="'#' + item.field" (click)="focusField($event, item.field)">{{
+                item.message
+              }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
     @if (sent()) {
       <div #successPanel class="success" tabindex="-1">
         <h2 class="success-title">{{ texts.success.title }}</h2>
