@@ -29,7 +29,11 @@ function parseJson(text: string): unknown {
   }
 }
 
-function toEntries(body: z.infer<typeof errorResponseSchema>): [string, string | string[]][] {
+/** One field's error(s) from the body: its name, and one message or a list of them. */
+type FieldEntry = [field: string, messages: string | string[]];
+
+/** Brings all three accepted shapes to one: a list of field entries. */
+function toEntries(body: z.infer<typeof errorResponseSchema>): FieldEntry[] {
   if ('fieldErrors' in body) {
     return Object.entries(body.fieldErrors);
   }
